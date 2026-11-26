@@ -58,7 +58,7 @@
 - Next 16.4.6 scaffolds with `cacheComponents: true` and `partialPrefetching: true`. The bundled docs at `node_modules/next/dist/docs/` must be read before writing routes or caching.
 
 ## Blockers
-- **D (Thu 06:20 UTC): dev experiment 543 was COMPLETED with `variant` at 06:09 UTC (not by D; likely a Ship test).** Dev now serves near_miss 100% and nothing is enrolled, so `verify:live --env development` FAILS and the `?as=` demo ids are stale. Fix: `node --experimental-strip-types scripts/reset-sim.ts --env development --yes --write-env`, then `scripts/find-demo-identities.ts`, then verify:live. D's run of it was blocked by the permission classifier; needs Lead approval. Ship tests should target sim, not dev.
+- **D dev experiment (closed Thu 17:05 UTC):** 543 was completed with `variant` at 06:09 UTC by a Ship test. The Lead recreated it as **698**. `verify:live --env development` PASS; demo ids unchanged (`qa_probe_dev_1` scorecard, `qa_probe_dev_0` near_miss). Ship tests should target sim, not dev; after any dev reset run `scripts/find-demo-identities.ts`.
 - **R1 (closed Wed 22:00):** Experimentation and the managed warehouse work on the free Cloud plan. Results recompute in under 60 s after a refresh.
 - **Watch: split balance.** Sim bucketing came out 96/64 (n=160, binomial p≈0.01) and dev 8/16. `srm_p_value` was null. Re-check with real UUID identities. If the imbalance persists, ask in Flagsmith Discord and show `srm_p_value` in the Lab.
 - **Security note:** the Organisation API key was pasted into the chat transcript. Rotate it after the hackathon (Organisation Settings → API Keys).

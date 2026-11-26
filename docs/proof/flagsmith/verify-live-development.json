@@ -1,55 +1,55 @@
 {
   "env": "development",
-  "startedAt": "2026-11-26T06:15:29.907Z",
-  "pass": false,
+  "startedAt": "2026-11-26T17:06:12.443Z",
+  "pass": true,
   "checks": [
     {
       "step": "admin: key belongs to env",
       "ok": true,
-      "ms": 1457,
+      "ms": 846,
       "detail": "development (id 120742)"
     },
     {
       "step": "admin: warehouse connection",
       "ok": true,
-      "ms": 2330,
+      "ms": 430,
       "detail": "connection 12731, total_events_received 61"
     },
     {
       "step": "client: ensureIdentified (identify)",
       "ok": true,
-      "ms": 214,
-      "detail": "gf_3fe757f5-936e-408d-9fc4-d02a3fee8d69 → near_miss"
+      "ms": 127,
+      "detail": "gf_7c5a13b2-8e2d-4f62-9ebf-ab646197ebd7 → scorecard"
     },
     {
       "step": "client: recordExposure (getExperimentFlag)",
-      "ok": false,
+      "ok": true,
       "ms": 0,
-      "detail": "NOT enrolled: is the experiment running?"
+      "detail": "enrolled in experiment 698"
     },
     {
       "step": "client: track + flushEvents",
-      "ok": false,
-      "ms": 1,
-      "detail": "$flag_exposure + 0 events (run_started, run_finished, replay) flushed"
+      "ok": true,
+      "ms": 916,
+      "detail": "$flag_exposure + 3 events (run_started, run_finished, replay) flushed"
     },
     {
       "step": "dev: ?as= demo identities bucket as documented",
-      "ok": false,
-      "ms": 151,
-      "detail": "demo_control=qa_probe_dev_1→near_miss, demo_near_miss=qa_probe_dev_0→near_miss"
+      "ok": true,
+      "ms": 145,
+      "detail": "demo_control=qa_probe_dev_1→scorecard, demo_near_miss=qa_probe_dev_0→near_miss"
     },
     {
       "step": "warehouse: events received",
-      "ok": false,
-      "ms": 180299,
-      "detail": "still 61 after 180s (wanted ≥ 62)"
+      "ok": true,
+      "ms": 6105,
+      "detail": "total_events_received 61 → 65 (+4 expected)"
     },
     {
       "step": "warehouse: event names listed",
       "ok": true,
-      "ms": 1570,
-      "detail": "$flag_exposure, run_started, run_finished, replay"
+      "ms": 936,
+      "detail": "run_finished, $flag_exposure, run_started, replay"
     }
   ]
 }
