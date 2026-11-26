@@ -1,0 +1,66 @@
+/* GATEFALL design tokens. Owner: Agent A. Source: UI_SPEC §3 (palette), §4 (type), §7 (motion).
+   Import once, before any component CSS. Tailwind mapping lives in ./theme.css. */
+
+:root {
+  /* Palette: taste-skill "Bottle ink, yellow", plus the control/variant pair. */
+  --ground: #f7f7f7; /* enamel white: page ground */
+  --surface: #ebebeb; /* one tone step: inputs, rail panels */
+  --ink: #0d2a1c; /* bottle green-black: all text on light */
+  --muted: #5f6b64; /* secondary text, 5.6:1 on ground */
+  --accent: #f6e016; /* signal yellow: the action, near_miss, converted marbles */
+  --accent-ink: #0d2a1c; /* text on yellow, 13:1 */
+  --field-ink: #0d2a1c; /* dark chapters: hero, /play, footer */
+  --on-field: #f7f7f7;
+  --mid: #2f5d47; /* third stat tile; text on it = --on-field */
+  --signal: #e5482d; /* game only: red marbles/bin, error text on light */
+
+  /* 3D material colours. Never UI fills. Mirrored in src/scene/materials.ts. */
+  --brass: #b08d57;
+  --enamel: #f2f0ea;
+  --glass-tint: #dfe9e3;
+
+  /* The pair (control vs variant). Colour never carries meaning alone. */
+  --control-fill: var(--surface);
+  --control-line: var(--ink);
+  --variant-fill: var(--accent);
+  --variant-line: var(--ink);
+
+  /* Type. Families come from next/font variables set on <html> by app/layout.tsx. */
+  --font-display-stack: var(--font-display, "League Spartan"), system-ui, sans-serif;
+  --font-text-stack: var(--font-text, "Figtree"), system-ui, sans-serif;
+  --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --step-head: clamp(2rem, 1.3rem + 3.2vw, 4rem);
+  --step-display: clamp(96px, 10vw, 160px);
+  --display-tracking: -0.04em;
+  --display-leading: 0.88;
+  --text-leading: 1.5;
+
+  /* The Fork motif. The notch depth is shared by buttons, tiles and fragments. */
+  --notch: 12px;
+  --focus-ring: 3px;
+  --focus-offset: 2px;
+  --focus-color: var(--ink);
+
+  /* Motion (taste-skill motion §4 + Emil). Mirrored in src/motion/tokens.ts. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-exit: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+  --t-press: 140ms;
+  --t-hover: 180ms;
+  --t-ui: 240ms;
+  --t-reveal: 800ms;
+  --t-open: 1200ms;
+  --t-ink: 300ms; /* chapter ink follow */
+  --t-cut: 200ms; /* reduced-motion station crossfade */
+  --stagger-line: 90ms;
+  --stagger-item: 70ms;
+}
+
+/* Focus ring colour by ground: on the dark field it is the accent. */
+[data-ink="field"],
+.on-field {
+  --focus-color: var(--accent);
+}

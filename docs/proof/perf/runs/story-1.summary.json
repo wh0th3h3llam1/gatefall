@@ -1,0 +1,104 @@
+{
+  "scenario": "story",
+  "url": "/dev/scene?view=story&tier=high&perf",
+  "recorded": "2026-11-26T22:37:47.201Z",
+  "env": {
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A788) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "viewport": [
+      1440,
+      900
+    ],
+    "dpr": 1.25,
+    "canvas": [
+      1781,
+      1125
+    ],
+    "visibility": "visible",
+    "browser": "Microsoft Edge 158 headless (new), real GPU via ANGLE D3D11",
+    "build": "next build + next start (production)"
+  },
+  "durationS": 10.05,
+  "fps": {
+    "mean": 100.9,
+    "frameP50ms": 12,
+    "frameP95ms": 18.2,
+    "frameP99ms": 18.3,
+    "frameMaxms": 30.2,
+    "framesOver20ms": 2,
+    "framesOver33ms": 0,
+    "frames": 1014
+  },
+  "window": {
+    "markedS": 10.06,
+    "note": "between performance marks gf-trace-start / gf-trace-end"
+  },
+  "longTasks": {
+    "outsideWindow": [
+      [
+        4101.5,
+        66
+      ]
+    ],
+    "observer": 0,
+    "observerList": [],
+    "traceOver50ms": 0,
+    "traceList": []
+  },
+  "mainThread": {
+    "busyMs": 3800,
+    "busyPct": 37.8,
+    "tasks": 9009
+  },
+  "drawCalls": {
+    "min": 44,
+    "max": 102,
+    "mean": 72.3
+  },
+  "stationsSeen": [
+    "hopper",
+    "gate",
+    "split",
+    "towers",
+    "lever"
+  ],
+  "framesByStation": {
+    "hopper": {
+      "frames": 154,
+      "p50": 6.1,
+      "p95": 6.3,
+      "over33": 0
+    },
+    "gate": {
+      "frames": 134,
+      "p50": 6.1,
+      "p95": 12.2,
+      "over33": 0
+    },
+    "split": {
+      "frames": 253,
+      "p50": 6.1,
+      "p95": 12.2,
+      "over33": 0
+    },
+    "towers": {
+      "frames": 253,
+      "p50": 12.1,
+      "p95": 18.2,
+      "over33": 0
+    },
+    "lever": {
+      "frames": 221,
+      "p50": 12.2,
+      "p95": 18.3,
+      "over33": 0
+    }
+  },
+  "storyProgressEnd": 0.000065,
+  "storyProgressMax": 1,
+  "scroll": {
+    "max": 5032,
+    "limit": 5040
+  },
+  "traceEvents": 405126
+}

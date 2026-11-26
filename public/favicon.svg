@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>gatefall</title>
+  <rect width="32" height="32" fill="#0d2a1c"/>
+  <g transform="translate(4 4)" fill="none" stroke="#f6e016" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 22V14"/>
+    <path d="M12 14C12 9 6 8 4 2"/>
+    <path d="M12 14C12 9 18 8 20 2"/>
+  </g>
+</svg>
