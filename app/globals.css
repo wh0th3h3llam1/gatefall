@@ -1,0 +1,18 @@
+/* Scaffold placeholder by the Lead. Owner: Agent B. Tokens move to src/styles/tokens.css (Agent A). */
+@import "tailwindcss";
+
+:root {
+  --ground: #f7f7f7;
+  --ink: #0d2a1c;
+  --accent: #f6e016;
+  --field-ink: #0d2a1c;
+  --on-field: #f7f7f7;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-text), system-ui, sans-serif;
+}

@@ -1,0 +1,107 @@
+// HTTP API schemas (zod). Contract: 01_SHARED_CONTRACTS.md §9. C implements, B consumes.
+import { z } from 'zod';
+
+export const DataSourceSchema = z.enum(['real', 'sim']);
+export const EnvLabelSchema = z.enum(['production', 'simulation', 'development']);
+export const VariantKeySchema = z.enum(['control', 'near_miss']);
+
+export const PublicConfigSchema = z.object({
+  envLabel: EnvLabelSchema,
+  sources: z.array(DataSourceSchema),
+  operatorEnabled: z.boolean(),
+  flag: z.object({ name: z.literal('end_screen'), control: z.literal('scorecard'), variant: z.literal('near_miss') }),
+  metrics: z.object({ primary: z.literal('replay') }),
+  hypothesis: z.string(),
+});
+export type PublicConfig = z.infer<typeof PublicConfigSchema>;
+
+const UpstreamSchema = z.object({
+  method: z.enum(['GET', 'POST']),
+  path: z.string(),
+  status: z.number(),
+  ms: z.number(),
+});
+
+export const ExperimentSummarySchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  hypothesis: z.string(),
+  status: z.string(),
+  startedAt: z.string().nullable(),
+  endedAt: z.string().nullable(),
+  rolloutDecision: z.enum(['control', 'variant', 'disable']).nullable(),
+});
+export type ExperimentSummary = z.infer<typeof ExperimentSummarySchema>;
+
+export const LabResultsSchema = z.object({
+  source: DataSourceSchema,
+  fetchedAt: z.string(),
+  upstream: UpstreamSchema,
+  experiment: ExperimentSummarySchema.nullable(),
+  results: z
+    .object({
+      variants: z.array(
+        z.object({
+          key: VariantKeySchema,
+          evaluations: z.number(),
+          conversions: z.number(),
+          conversionRate: z.number(),
+        }),
+      ),
+      statistics: z.object({
+        chanceToWin: z.record(z.string(), z.number()),
+        lift: z.string(),
+        winner: z.string().nullable(),
+        recommendation: z.string(),
+        significant: z.boolean(),
+        pValue: z.number(),
+        sampleSizeWarning: z.string().nullable(),
+      }),
+    })
+    .nullable(),
+  exposures: z.array(z.object({ key: VariantKeySchema, count: z.number() })).optional(),
+  raw: z.object({ experiment: z.unknown(), results: z.unknown(), exposures: z.unknown().optional() }),
+  error: z
+    .object({
+      code: z.enum(['NOT_COMPUTED', 'UPSTREAM', 'AUTH', 'RATE_LIMIT', 'CONFIG']),
+      message: z.string(),
+    })
+    .optional(),
+});
+export type LabResults = z.infer<typeof LabResultsSchema>;
+
+export const RefreshResultSchema = z.object({
+  ok: z.boolean(),
+  upstreamStatus: z.number(),
+  retryAfterS: z.number().optional(),
+});
+export type RefreshResult = z.infer<typeof RefreshResultSchema>;
+
+export const OperatorRequestSchema = z.object({ passcode: z.string().min(1).max(200) });
+
+export const ShipRequestSchema = z.object({
+  decision: z.enum(['variant', 'control']),
+  confirm: z.literal('SHIP'),
+});
+export type ShipRequest = z.infer<typeof ShipRequestSchema>;
+
+export const ShipResultSchema = z.object({
+  ok: z.boolean(),
+  upstream: z.object({
+    method: z.literal('POST'),
+    path: z.string(),
+    status: z.number(),
+    requestBody: z.record(z.string(), z.unknown()),
+    responseBody: z.unknown(),
+  }),
+  experiment: ExperimentSummarySchema.nullable(),
+  error: z
+    .object({
+      code: z.enum(['NOT_OPERATOR', 'ALREADY_COMPLETED', 'UPSTREAM', 'CONFIG']),
+      message: z.string(),
+    })
+    .optional(),
+});
+export type ShipResult = z.infer<typeof ShipResultSchema>;
+
+export const HealthSchema = z.object({ ok: z.literal(true), envLabel: EnvLabelSchema, commit: z.string() });
