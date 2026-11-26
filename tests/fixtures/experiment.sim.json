@@ -1,0 +1,77 @@
+{
+  "id": 544,
+  "feature": {
+    "id": 305051,
+    "name": "end_screen",
+    "type": "MULTIVARIATE",
+    "initial_value": "scorecard",
+    "multivariate_options": [
+      {
+        "id": 37020,
+        "uuid": "69c78bf1-adc2-4134-aed8-036640fd7175",
+        "type": "unicode",
+        "integer_value": null,
+        "string_value": "near_miss",
+        "boolean_value": null,
+        "default_percentage_allocation": 0,
+        "key": "near_miss"
+      }
+    ]
+  },
+  "name": "End-screen near miss",
+  "hypothesis": "If the end screen replays the marble you lost by the smallest margin, more players start another run, because a near miss reads as 'almost' rather than 'failed'. We expect the share of players who replay at least once to rise.",
+  "status": "running",
+  "metrics": [
+    {
+      "id": 593,
+      "metric": 539,
+      "metric_name": "Replayed",
+      "aggregation": "occurrence",
+      "direction": "up",
+      "expected_direction": "increase",
+      "created_at": "2026-11-26T05:52:31.531671Z"
+    },
+    {
+      "id": 594,
+      "metric": 540,
+      "metric_name": "Replays per player",
+      "aggregation": "count",
+      "direction": "up",
+      "expected_direction": "increase",
+      "created_at": "2026-11-26T05:52:31.531700Z"
+    },
+    {
+      "id": 595,
+      "metric": 541,
+      "metric_name": "Runs finished",
+      "aggregation": "count",
+      "direction": "up",
+      "expected_direction": "not_decrease",
+      "created_at": "2026-11-26T05:52:31.531720Z"
+    }
+  ],
+  "experiment_rollout": {
+    "enabled": true,
+    "rollout_percentage": 100,
+    "feature_state_value": {
+      "type": "string",
+      "value": "scorecard"
+    },
+    "multivariate_feature_state_values": [
+      {
+        "multivariate_feature_option": 37020,
+        "percentage_allocation": 50
+      }
+    ],
+    "audience": {
+      "match": "any",
+      "segments": []
+    }
+  },
+  "created_at": "2026-11-26T05:52:31.526736Z",
+  "updated_at": "2026-11-26T05:52:50.704989Z",
+  "started_at": "2026-11-26T05:52:50.691394Z",
+  "ended_at": null,
+  "rollout_decision": null,
+  "rollout_variant": null
+}

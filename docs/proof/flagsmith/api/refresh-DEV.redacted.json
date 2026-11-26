@@ -1,0 +1,7 @@
+{
+  "method": "POST",
+  "path": "/environments/***/experiments/543/results/refresh/",
+  "status": 202,
+  "ms": 722,
+  "body": ""
+}

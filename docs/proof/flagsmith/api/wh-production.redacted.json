@@ -1,0 +1,9 @@
+{
+  "method": "POST",
+  "path": "/environments/***/warehouse-connections/",
+  "status": 409,
+  "ms": 1539,
+  "body": {
+    "detail": "This environment already has an active warehouse connection."
+  }
+}

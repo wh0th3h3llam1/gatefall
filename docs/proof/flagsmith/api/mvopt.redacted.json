@@ -1,0 +1,17 @@
+{
+  "method": "POST",
+  "path": "/projects/56445/features/305051/mv-options/",
+  "status": 201,
+  "ms": 1504,
+  "body": {
+    "id": 37020,
+    "uuid": "69c78bf1-adc2-4134-aed8-036640fd7175",
+    "type": "unicode",
+    "integer_value": null,
+    "string_value": "near_miss",
+    "boolean_value": null,
+    "default_percentage_allocation": 0,
+    "key": "near_miss",
+    "feature": 305051
+  }
+}

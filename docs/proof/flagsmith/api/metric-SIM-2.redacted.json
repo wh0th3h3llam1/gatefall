@@ -1,0 +1,20 @@
+{
+  "method": "POST",
+  "path": "/environments/***/experiment-metrics/",
+  "status": 201,
+  "ms": 885,
+  "body": {
+    "id": 540,
+    "name": "Replays per player",
+    "description": "Number of Play again presses",
+    "aggregation": "count",
+    "direction": "up",
+    "definition": {
+      "version": 1,
+      "event": "replay"
+    },
+    "experiments": [],
+    "created_at": "2026-11-26T05:52:07.518218Z",
+    "updated_at": "2026-11-26T05:52:07.518230Z"
+  }
+}

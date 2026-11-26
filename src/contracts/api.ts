@@ -38,25 +38,32 @@ export const LabResultsSchema = z.object({
   fetchedAt: z.string(),
   upstream: UpstreamSchema,
   experiment: ExperimentSummarySchema.nullable(),
+  // Normalised from Flagsmith's REAL shape (tests/fixtures/results.sim.json), NOT the OpenAPI one:
+  // { results: { as_of, is_final, payload: { metrics: [{ metric_id, variants: { control:{n,sum,sum_squares}, near_miss:{…} },
+  //   inference: { near_miss: { lift, ci_low, ci_high, chance_to_win } | null } }], srm_p_value, exposures_timeseries } } }
   results: z
     .object({
-      variants: z.array(
+      asOf: z.string(),
+      isFinal: z.boolean(),
+      srmPValue: z.number().nullable(),
+      metrics: z.array(
         z.object({
-          key: VariantKeySchema,
-          evaluations: z.number(),
-          conversions: z.number(),
-          conversionRate: z.number(),
+          metricId: z.number(),
+          name: z.string(),
+          role: z.enum(['primary', 'secondary', 'guardrail']),
+          aggregation: z.enum(['count', 'sum', 'mean', 'occurrence']),
+          variants: z.array(
+            z.object({ key: VariantKeySchema, n: z.number(), sum: z.number(), mean: z.number() }),
+          ),
+          // inference for near_miss vs control; null below Flagsmith's sample threshold
+          inference: z
+            .object({ lift: z.number(), ciLow: z.number(), ciHigh: z.number(), chanceToWin: z.number() })
+            .nullable(),
         }),
       ),
-      statistics: z.object({
-        chanceToWin: z.record(z.string(), z.number()),
-        lift: z.string(),
-        winner: z.string().nullable(),
-        recommendation: z.string(),
-        significant: z.boolean(),
-        pValue: z.number(),
-        sampleSizeWarning: z.string().nullable(),
-      }),
+      exposuresTimeseries: z.array(
+        z.object({ bucket: z.string(), control: z.number(), near_miss: z.number() }),
+      ),
     })
     .nullable(),
   exposures: z.array(z.object({ key: VariantKeySchema, count: z.number() })).optional(),

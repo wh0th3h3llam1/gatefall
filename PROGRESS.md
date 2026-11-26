@@ -4,8 +4,8 @@
 **Last update:** Wed Nov 25, 21:50 PT (T+3.3h), by the Lead.
 
 ## RESUME HERE
-1. **User:** create the Flagsmith Cloud account and an Organisation API key yourself. Paste the keys into `.env.local` in `gatefall/` and in `gatefall-wt/d-flagsmith/` (agents never type credentials).
-2. **Agent D** (`gatefall-wt/d-flagsmith`): run `npm ci`, then start T1 (warehouse in 3 envs) plus T3 (warm events) **immediately**. This is risks R1/R2 and blocks the experiment start.
+1. ✅ Flagsmith is set up by the Lead (Wed 21:50–22:05 PT). Log: `docs/proof/flagsmith/setup-log.md`. `.env.local` is filled in `gatefall/`, `gatefall-wt/d-flagsmith/` and `gatefall-wt/c-api/`. Copy it to the other worktrees when you start them.
+2. **Agent D** (`gatefall-wt/d-flagsmith`): T1–T3 and the dev/sim half of T5 are **done**. Start at T4 (the SDK wrappers). `mapResults.ts` must target the real shape in contracts §9 v1.2 and `tests/fixtures/*.sim.json`. Then T7 (`simulate.ts`, formalising the Lead's scratch seeding) and T8. **Prod experiment 545 is a draft: start it at the Vercel prod deploy.**
 3. Agents A, B, C (worktrees `a-3d`, `b-front`, `c-api`): run `npm ci`, then paste the prompt at the end of each agent file. E starts at M1.
 4. ✅ Public repo: https://github.com/wh0th3h3llam1/gatefall (`main` pushed Wed ~22:00 PT). Agents push their own `agent/*` branches; the Lead merges into `main` at merge points.
 
@@ -36,13 +36,14 @@
 ## Verified / Mocked / Failed
 | Item | Status | Evidence |
 |---|---|---|
-| Flagsmith account + 3 envs | NOT DONE | — |
-| Managed warehouse Connected (×3) | NOT DONE | — |
-| Flag `end_screen` + variant key `near_miss` | NOT DONE | — |
-| Metrics ×3 per env | NOT DONE | — |
-| Events reach warehouse | NOT DONE | — |
-| Experiment started: dev / sim / prod | NOT DONE | — |
-| Results API real response captured | NOT DONE | — |
+| Flagsmith account + 3 envs | ✅ VERIFIED (org 42153 free plan, project 56445, envs 120740/1/2) | setup-log.md #1–3 |
+| Managed warehouse (×3) | ✅ auto-created with each env; status still `created`, but it receives events and computes results | setup-log.md #4–6, #13 |
+| Flag `end_screen` + variant key `near_miss` | ✅ VERIFIED (feature 305051, option 37020) | setup-log.md #7–8 |
+| Metrics ×3 per env | ✅ VERIFIED | setup-log.md #9 |
+| Events reach warehouse | ✅ VERIFIED (dev event names include `$flag_exposure`, `replay`) | setup-log.md #13 |
+| Experiment started: dev / sim / prod | ✅ dev 543 running · ✅ sim 544 running · ⏳ prod 545 draft | setup-log.md #10–11 |
+| Results API real response captured | ✅ VERIFIED (sim: 96 vs 64 players, inference present) | tests/fixtures/results.sim.json |
+| Simulation traffic | 160 scripted identities `sim_7_*` in the **simulation** env only (labelled; not players) | scratch script, to be formalised by D as `scripts/simulate.ts` |
 | Complete (ship) tested on sim | NOT DONE | — |
 | Prod completed on camera | NOT DONE | — |
 | Mocks in use | none yet. Any fixture used by UI before real data must be listed here | — |
@@ -57,7 +58,9 @@
 - Next 16.4.6 scaffolds with `cacheComponents: true` and `partialPrefetching: true`. The bundled docs at `node_modules/next/dist/docs/` must be read before writing routes or caching.
 
 ## Blockers
-- **R1 (open):** whether Experimentation and the managed warehouse work on our Cloud plan is unverified. Owner D, check at T+3.
+- **R1 (closed Wed 22:00):** Experimentation and the managed warehouse work on the free Cloud plan. Results recompute in under 60 s after a refresh.
+- **Watch: split balance.** Sim bucketing came out 96/64 (n=160, binomial p≈0.01) and dev 8/16. `srm_p_value` was null. Re-check with real UUID identities. If the imbalance persists, ask in Flagsmith Discord and show `srm_p_value` in the Lab.
+- **Security note:** the Organisation API key was pasted into the chat transcript. Rotate it after the hackathon (Organisation Settings → API Keys).
 - **Team size unknown:** the plan assumes solo plus parallel Claude Code sessions.
 
 ## Traffic log
@@ -67,6 +70,7 @@
 
 ## Contract changes
 - v1.0 (Wed 21:00): initial. It includes `SceneState.leverProgress`, `LabResults.exposures`, and the dev-only `?as`, `?speed` and `window.__gf` hooks.
+- v1.2 (Wed 22:05): `LabResults.results` now mirrors Flagsmith's real response (per-metric `variants{n,sum,mean}`, `inference{lift,ciLow,ciHigh,chanceToWin}`, `srmPValue`, `exposuresTimeseries`). There is no winner or recommendation from Flagsmith; the UI derives them. Live IDs are recorded in the contract header.
 - v1.1 (Wed 21:40): exposure moves to `recordExposure()` (`getExperimentFlag`) at the first end screen. A Next 16 caching note was added for C. Tailwind uses the `@tailwindcss/turbopack` loader. `src/contracts/*.ts` and `src/flagsmith/names.ts` are written.
 
 ## Contract change requests

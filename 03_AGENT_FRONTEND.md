@@ -71,10 +71,12 @@ The sections in UI_SPEC §2.1, in order, with copy from §10. Each section root 
 
 ### [DEMO CRITICAL] T5 — `/lab` (by T+40)
 - The rail per UI_SPEC §2.3. Source tabs are links (`?source=real|sim`, deep-linkable). Fetch on mount, then every 60 s while visible.
-- **"What this means"** sentence template (never claim beyond Flagsmith):
-  - not computed: "Not enough players yet: {nC} and {nV}. Flagsmith needs 50 in each before it judges."
-  - computed, max chanceToWin < 0.95: "{leader} is ahead with a {p}% chance to be best, below the 95% bar. Keep collecting."
-  - ≥ 0.95: "{winner} replays {lift} more often, and Flagsmith gives it a {p}% chance to be best. Ready to ship."
+- **"What this means"** sentence template (never claim beyond Flagsmith; `p` = primary metric `inference.chanceToWin`, which is P(near_miss beats control)):
+  - results null or primary inference null: "Not enough players yet: {nC} and {nV}. Flagsmith judges once each version has enough players."
+  - 0.05 < p < 0.95: "{leader} is ahead with a {max(p,1−p)}% chance to be better, below the 95% bar. Keep collecting." (leader = near_miss if p ≥ 0.5)
+  - p ≥ 0.95: "Near miss replays {lift}% more often (95% interval {ciLow}% to {ciHigh}%), and Flagsmith gives it a {p}% chance to be better. Ready to ship."
+  - p ≤ 0.05: the same, for the scorecard.
+  - `srmPValue` < 0.01: add "Flagsmith flags a sample-ratio mismatch; don't act on this yet."
 - Refresh button → `POST /api/lab/refresh`, with a countdown from `retryAfterS`.
 - Proof drawer: Radix Dialog as a side sheet; tabs *Experiment / Results / Ship call*, `<pre>` JSON, copy button, `fetchedAt` and status.
 - Ship: the operator passcode form → `POST /api/lab/operator`. `LeverControl` (Motion `useSpring` drag on y; release past 60% or flick velocity > 0.11 px/ms opens ShipDialog; plus a "Ship the winner…" button and the keyboard). `ShipDialog` per UI_SPEC §2.3 → `POST /api/lab/ship` → update the stores (`ship`, `lab.shipped`) and emit `lab:shipped`. An already-completed experiment shows the shipped state on load.

@@ -1,0 +1,29 @@
+{
+  "method": "GET",
+  "path": "/environments/***/experiments/544/exposures/",
+  "status": 200,
+  "ms": 437,
+  "body": {
+    "exposures": {
+      "as_of": "2026-11-26T05:54:37.796775Z",
+      "last_error_at": null,
+      "refresh_requested_at": "2026-11-26T05:54:37.744414Z",
+      "payload": {
+        "timeseries": {
+          "points": [
+            {
+              "bucket": "2026-11-26T05:00:00+00:00",
+              "new_identities": {
+                "control": 96,
+                "near_miss": 64
+              }
+            }
+          ],
+          "granularity": "hour"
+        },
+        "excluded_identities": 0
+      },
+      "is_final": false
+    }
+  }
+}

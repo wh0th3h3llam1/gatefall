@@ -2,7 +2,9 @@
 
 Every agent reads this file first. Only the **Lead** edits it. Need a change? Write it under "Contract change requests" in `PROGRESS.md`. The Lead merges it and bumps the version below.
 
-**Contract version: 1.0 — 2026-11-25 21:00 PT**
+**Contract version: 1.2 — 2026-11-25 22:05 PT** (v1.1: exposure via getExperimentFlag; v1.2: real Flagsmith results shape)
+
+**Live Flagsmith IDs:** org 42153 (free plan) · project 56445 · envs production 120740 / simulation 120741 / development 120742 · feature `end_screen` 305051 · mv option `near_miss` 37020 · experiments dev 543 (running), sim 544 (running), prod 545 (draft, start at prod deploy). Keys live only in `.env.local`.
 
 ---
 
@@ -279,11 +281,13 @@ OPERATOR_COOKIE_SECRET=               # 32+ random bytes, HMAC for gf_op cookie
   experiment: { id: number; name: string; hypothesis: string; status: string;
                 startedAt: string | null; endedAt: string | null;
                 rolloutDecision: 'control' | 'variant' | 'disable' | null };
-  results: null | {
-    variants: { key: 'control' | 'near_miss'; evaluations: number; conversions: number; conversionRate: number }[];
-    statistics: { chanceToWin: Record<string, number>; lift: string; winner: string | null;
-                  recommendation: string; significant: boolean; pValue: number;
-                  sampleSizeWarning: string | null };
+  results: null | {                                     // v1.2: normalised from the REAL response (see below)
+    asOf: string; isFinal: boolean; srmPValue: number | null;
+    metrics: { metricId: number; name: string; role: 'primary' | 'secondary' | 'guardrail';
+               aggregation: 'count' | 'sum' | 'mean' | 'occurrence';
+               variants: { key: 'control' | 'near_miss'; n: number; sum: number; mean: number }[];
+               inference: { lift: number; ciLow: number; ciHigh: number; chanceToWin: number } | null }[];
+    exposuresTimeseries: { bucket: string; control: number; near_miss: number }[];
   };
   exposures?: { key: 'control' | 'near_miss'; count: number }[]; // only when results are null (from /exposures/)
   raw: { experiment: unknown; results: unknown; exposures?: unknown }; // verbatim upstream JSON for the Proof drawer
@@ -297,7 +301,13 @@ Upstream calls (verified in the Flagsmith OpenAPI on 2026-11-25, **beta**, so D 
 - `GET  {API}/environments/{envKey}/experiments/{id}/exposures/`
 - `POST {API}/environments/{envKey}/experiments/{id}/complete/` body `{ rollout_decision: 'control'|'variant'|'disable', rollout_variant?: <mv option id> }`
 
-The OpenAPI result schema is `{ feature, variants:[{variant,evaluations,conversions,conversion_rate}], statistics:{p_value,significant,chance_to_win,lift,winner,recommendation,sample_size_warning} }`. The mapping lives **only** in `src/flagsmith/mapResults.ts`.
+**The real shape (verified Wed 21:55 PT against live sim and dev experiments) is NOT the OpenAPI schema.** Saved in `tests/fixtures/results.sim.json`, `experiment.sim.json` and `exposures.sim.json`:
+- `GET results/` → `{ results: null }` before the first computation, then `{ results: { as_of, last_error_at, refresh_requested_at, is_final, payload: { metrics: [ { metric_id, variants: { control: {n, sum, sum_squares}, near_miss: {…} }, inference: { near_miss: { lift, ci_low, ci_high, chance_to_win } | null }, conversions_timeseries } ], srm_p_value, exposures_timeseries: { points: [ { bucket, new_identities: {control, near_miss} } ], granularity } } } }`.
+- `inference.near_miss` is `null` until the sample threshold. `chance_to_win` is P(near_miss beats control). `lift` is relative (0.0147 = +1.47%). `ci_low`/`ci_high` are the 95% interval on the lift.
+- `GET experiments/{id}/` → `metrics: [{ metric, metric_name, aggregation, direction, expected_direction }]`, which is how `mapResults.ts` names each `metric_id` and assigns its role (`increase` on an occurrence metric → primary; `increase` count → secondary; `not_decrease` → guardrail).
+- `POST results/refresh/` and `exposures/refresh/` → **202** with an empty body. In testing, recomputation finished in under 60 s.
+- Flagsmith does not return a "winner" or "recommendation". The UI derives it: chance_to_win ≥ 0.95 → near_miss leads decisively; ≤ 0.05 → control does; otherwise "keep collecting".
+The mapping lives **only** in `src/flagsmith/mapResults.ts`.
 Caching: results are cached 60 s per source. **Next 16.4 scaffolds with `cacheComponents: true`**, which changes caching (the `"use cache"` directive, `cacheLife`, `cacheTag`). C must read `node_modules/next/dist/docs/01-app/` (the caching and route-handler guides) before choosing between `fetch(..., { next: { revalidate: 60 } })` and `"use cache"` + `cacheLife`. Pages that read `searchParams` or `useSearchParams` need a `<Suspense>` boundary.
 
 ### POST `/api/lab/refresh?source=` → `{ ok: boolean; upstreamStatus: number; retryAfterS?: number }`

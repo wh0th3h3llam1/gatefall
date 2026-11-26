@@ -1,0 +1,20 @@
+{
+  "method": "POST",
+  "path": "/environments/***/experiment-metrics/",
+  "status": 201,
+  "ms": 461,
+  "body": {
+    "id": 544,
+    "name": "Runs finished",
+    "description": "Guardrail: completed 45 s runs",
+    "aggregation": "count",
+    "direction": "up",
+    "definition": {
+      "version": 1,
+      "event": "run_finished"
+    },
+    "experiments": [],
+    "created_at": "2026-11-26T05:52:10.442706Z",
+    "updated_at": "2026-11-26T05:52:10.442720Z"
+  }
+}
