@@ -1,0 +1,54 @@
+.es-card {
+  width: min(440px, 100%);
+  padding: 40px 40px 36px;
+  background: var(--ground);
+  color: var(--ink);
+  clip-path: var(--corner-cut);
+}
+
+
+.es-score {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(88px, 8vw, 128px);
+  line-height: 0.88;
+  letter-spacing: -0.04em;
+  margin-top: 8px;
+}
+
+.es-stats {
+  margin-top: 16px;
+  font-size: var(--step-body);
+}
+
+.es-inlineCaption {
+  margin-top: 20px;
+  font-size: var(--step-lead);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.es-actions {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+}
+
+.es-back {
+  font-weight: 600;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.es-preview {
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (max-width: 520px) {
+  .es-card {
+    padding: 28px 24px;
+  }
+}
