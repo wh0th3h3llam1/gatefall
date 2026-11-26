@@ -1,0 +1,16 @@
+{
+  "_note": "SYNTHETIC. Shape copied from the Flagsmith OpenAPI ExperimentResults schema (2026-11-25). The live API does NOT return this (see results.sim.json); mapResults must return null for it, not crash.",
+  "variants": [
+    { "variant": "control", "evaluations": 96, "conversions": 34, "conversion_rate": 0.354 },
+    { "variant": "near_miss", "evaluations": 64, "conversions": 23, "conversion_rate": 0.359 }
+  ],
+  "statistics": {
+    "p_value": 0.94,
+    "significant": false,
+    "chance_to_win": 0.53,
+    "lift": 0.0147,
+    "winner": null,
+    "recommendation": "keep_running",
+    "sample_size_warning": false
+  }
+}

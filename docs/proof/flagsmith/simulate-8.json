@@ -1,0 +1,32 @@
+{
+  "label": "SIMULATED",
+  "env": "simulation",
+  "experimentId": 544,
+  "at": "2026-11-26T06:22:41.176Z",
+  "args": {
+    "players": 40,
+    "pControl": 0.3,
+    "pVariant": 0.42,
+    "seed": 8,
+    "concurrency": 8
+  },
+  "rows": [
+    {
+      "arm": "control (scorecard)",
+      "identities": 21,
+      "replayed": 4,
+      "rate": "19.0%",
+      "target": "30%"
+    },
+    {
+      "arm": "near_miss",
+      "identities": 19,
+      "replayed": 7,
+      "rate": "36.8%",
+      "target": "42%"
+    }
+  ],
+  "events": 153,
+  "notEnrolled": 0,
+  "errors": 0
+}
