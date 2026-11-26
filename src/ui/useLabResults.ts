@@ -10,10 +10,11 @@ import { getResults } from './api';
 
 export interface LabResultsState {
   data: LabResults | null;
-  stub: boolean;
   loading: boolean;
   /** last failure, while `data` may still hold an older good result */
   error: string | null;
+  /** upstream HTTP status of the last failure, when the API reported one */
+  errorStatus: number | null;
   reload: () => Promise<void>;
 }
 
@@ -22,7 +23,7 @@ export function useLabResults(source: DataSource, opts: { enabled?: boolean; pol
   const data = useLabStore((s) => s.results[source] ?? null);
   const loading = useLabStore((s) => s.loading);
   const error = useLabStore((s) => s.error);
-  const [stub, setStub] = useState(false);
+  const [errorStatus, setErrorStatus] = useState<number | null>(null);
   const seq = useRef(0);
 
   const reload = useCallback(async () => {
@@ -31,15 +32,21 @@ export function useLabResults(source: DataSource, opts: { enabled?: boolean; pol
     try {
       const r = await getResults(source);
       if (my !== seq.current) return;
-      setStub(r.stub);
-      useLabStore.setState((s) => ({
-        results: { ...s.results, [source]: r.data },
-        loading: false,
-        error: r.data.error ? r.data.error.message : null,
-        fetchedAt: r.data.fetchedAt,
-      }));
+      setErrorStatus(r.error ? r.upstream.status : null);
+      useLabStore.setState((s) => {
+        const prev = s.results[source];
+        // an error response without results never replaces a good result we already show
+        const keepPrev = !!r.error && !r.results && !!prev?.results;
+        return {
+          results: keepPrev ? s.results : { ...s.results, [source]: r },
+          loading: false,
+          error: r.error ? r.error.message : null,
+          fetchedAt: keepPrev ? s.fetchedAt : r.fetchedAt,
+        };
+      });
     } catch (e) {
       if (my !== seq.current) return;
+      setErrorStatus(null);
       useLabStore.setState({ loading: false, error: e instanceof Error ? e.message : 'Request failed' });
     }
   }, [source]);
@@ -70,5 +77,5 @@ export function useLabResults(source: DataSource, opts: { enabled?: boolean; pol
     };
   }, [enabled, pollMs, reload]);
 
-  return { data, stub, loading, error, reload };
+  return { data, loading, error, errorStatus, reload };
 }

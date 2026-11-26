@@ -23,7 +23,7 @@ export function StoryRuntime() {
       for (let i = 0; i < 60 * 6; i++) engine.tick(1 / 60);
     } else stopLoop = startLoop(engine);
 
-    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-ink]'));
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-ink]:not([data-nav])'));
     const visible = new Map<Element, number>();
     const nav = document.querySelector<HTMLElement>('[data-nav]');
     const io = new IntersectionObserver(
