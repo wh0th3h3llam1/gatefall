@@ -2,20 +2,52 @@
 // The machine room: towers, cams and the lever, behind the machine (revealed at the `towers` station).
 // Owner: Agent A. The group faces −z, so the Lab camera looks at it from behind the machine and the machine
 // stands as the backdrop. Local +x is screen-right from that camera.
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { easing } from 'maath';
 import type { Group } from 'three';
 import { useSceneStore } from './deps';
 import { rigState } from './cameraRig';
-import { Cam, camRange, peakDensity, type Arm } from './Cams';
-import { Lever3D } from './Lever3D';
-import { TOWER_H, Tower } from './Towers';
-import type { Quality } from './materials';
+import { Cam, camRange, camStaticParts, peakDensity, type Arm } from './Cams';
+import { Lever3D, leverStaticParts } from './Lever3D';
+import { TOWER_H, TowerPair, towerRimParts, type TowerData } from './Towers';
+import { getMaterials, type Quality } from './materials';
+import { mergeParts } from './merge';
 
 export const LAB_ORIGIN: [number, number, number] = [0, 0, -2.6];
 
 const EMPTY: Arm = { n: 0, conv: 0 };
+const TOWER_X = 0.72;
+const CAM_POS: [number, number, number][] = [
+  [-1.62, 0, -0.5],
+  [1.62, 0, -0.5],
+];
+const LEVER_POS: [number, number, number] = [2.45, 0, 0.15];
+
+/**
+ * Everything in the room that never moves, merged into one mesh per material: cam feet + lever plinth (ink),
+ * cam spindles + lever quadrant (dark brass), tower rims + lever hub (brass). Saves 6 meshes (12 draws high).
+ */
+function LabStatic({ q }: { q: Quality }) {
+  const m = getMaterials(q);
+  const geos = useMemo(() => {
+    const cams = CAM_POS.map(camStaticParts);
+    const lever = leverStaticParts(LEVER_POS);
+    return {
+      ink: mergeParts([...cams.flatMap((c) => c.ink), ...lever.ink]),
+      brassDark: mergeParts([...cams.flatMap((c) => c.brassDark), ...lever.brassDark]),
+      brass: mergeParts([...towerRimParts([-TOWER_X, TOWER_X]), ...lever.brass]),
+    };
+  }, []);
+  useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
+  return (
+    <>
+      <mesh geometry={geos.ink} material={m.inkEnamel} castShadow receiveShadow />
+      <mesh geometry={geos.brassDark} material={m.brassDark} />
+      <mesh geometry={geos.brass} material={m.brass} />
+    </>
+  );
+}
 const SUNK = -(TOWER_H + 0.6);
 
 /**
@@ -54,37 +86,22 @@ export function LabRoom({ q }: { q: Quality }) {
     return { range: r, peak: peakDensity(arms, r) };
   }, [control, variant]);
   const note = lab?.source === 'sim' ? 'simulated traffic' : undefined;
+  const towers = useMemo<[TowerData, TowerData]>(
+    () => [
+      { variant: 'scorecard', name: 'scorecard', n: control.n, conv: control.conv, winner: shipped === 'scorecard', x: -TOWER_X },
+      { variant: 'near_miss', name: 'near miss', n: variant.n, conv: variant.conv, winner: shipped === 'near_miss', x: TOWER_X },
+    ],
+    [control, variant, shipped],
+  );
   const { g, up } = useLift();
   return (
     <group position={LAB_ORIGIN} rotation={[0, Math.PI, 0]}>
       <group ref={g} position={[0, SUNK, 0]} visible={false}>
-        <Tower
-          variant="scorecard"
-          name="scorecard"
-          n={control.n}
-          conv={control.conv}
-          shipped={shipped !== null}
-          winner={shipped === 'scorecard'}
-          position={[-0.72, 0, 0]}
-          q={q}
-          sourceNote={note}
-          showLabel={up}
-        />
-        <Tower
-          variant="near_miss"
-          name="near miss"
-          n={variant.n}
-          conv={variant.conv}
-          shipped={shipped !== null}
-          winner={shipped === 'near_miss'}
-          position={[0.72, 0, 0]}
-          q={q}
-          sourceNote={note}
-          showLabel={up}
-        />
-        <Cam arm={control} range={range} peak={peak} position={[-1.62, 0, -0.5]} q={q} />
-        <Cam arm={variant} range={range} peak={peak} position={[1.62, 0, -0.5]} q={q} />
-        <Lever3D position={[2.45, 0, 0.15]} q={q} />
+        <TowerPair towers={towers} shipped={shipped !== null} q={q} sourceNote={note} showLabel={up} />
+        <LabStatic q={q} />
+        <Cam arm={control} range={range} peak={peak} position={CAM_POS[0]} q={q} />
+        <Cam arm={variant} range={range} peak={peak} position={CAM_POS[1]} q={q} />
+        <Lever3D position={LEVER_POS} q={q} />
       </group>
     </group>
   );

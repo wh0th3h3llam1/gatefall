@@ -6,9 +6,10 @@
 // a slow turn in story mode.
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Group, LatheGeometry, Vector2 } from 'three';
+import { CylinderGeometry, Group, LatheGeometry, Vector2 } from 'three';
 import { useSceneStore } from './deps';
 import { getMaterials, type Quality } from './materials';
+import { placed, type Part } from './merge';
 
 const CAM_H = 1.25;
 const CAM_R = 0.36;
@@ -81,6 +82,14 @@ export function peakDensity(arms: Arm[], range: [number, number]) {
   return peak;
 }
 
+/** The cam's static foot (ink) and spindle (dark brass), for LabRoom's merged static meshes. */
+export function camStaticParts([x, y, z]: [number, number, number]): { ink: Part[]; brassDark: Part[] } {
+  return {
+    ink: [placed(new CylinderGeometry(0.16, 0.19, 0.12, 40), [x, y + 0.06, z])],
+    brassDark: [placed(new CylinderGeometry(0.014, 0.014, CAM_H + 0.2, 10), [x, y + 0.12 + (CAM_H + 0.2) / 2, z])],
+  };
+}
+
 interface CamProps {
   arm: Arm;
   range: [number, number];
@@ -117,15 +126,9 @@ export function Cam({ arm, range, peak, position, q }: CamProps) {
       g.current.rotation.y += dt * 0.25;
     }
   });
+  // the foot and spindle are merged into LabRoom's static meshes (camStaticParts)
   return (
     <group position={position}>
-      {/* spindle and foot */}
-      <mesh position={[0, 0.06, 0]} material={m.inkEnamel} receiveShadow>
-        <cylinderGeometry args={[0.16, 0.19, 0.12, 40]} />
-      </mesh>
-      <mesh position={[0, 0.12 + (CAM_H + 0.2) / 2, 0]} material={m.brassDark}>
-        <cylinderGeometry args={[0.014, 0.014, CAM_H + 0.2, 10]} />
-      </mesh>
       <group ref={g} position={[0, 0.2, 0]}>
         <mesh geometry={geo} material={m.brass} />
       </group>

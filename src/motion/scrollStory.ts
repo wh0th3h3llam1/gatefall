@@ -37,9 +37,18 @@ export function useScrollStory(sectionRefs: ReadonlyArray<RefObject<HTMLElement 
     const els = sectionRefs.map((r) => r.current).filter((e): e is HTMLElement => !!e);
     if (!els.length) return;
     const reduced = prefersReducedMotion();
-    // Only the most recently active section writes, so the tweens' initial renders on refresh never
-    // fight, and a scrub that finishes after its section has scrolled past still lands on its end value.
-    let owner = 0;
+    // Only one section writes: the last one whose start the scroll has passed. So the tweens' initial renders
+    // on refresh never fight, a scrub that finishes after its section has scrolled past still lands on its
+    // end value, and a jump straight past several sections (anchor, scroll restore, a fast wheel) hands the
+    // write to the section it lands in, which never toggled on the way.
+    const trigs: (ScrollTrigger | undefined)[] = [];
+    const ownerNow = () => {
+      let o = 0;
+      trigs.forEach((t, j) => {
+        if (t && t.scroll() >= t.start) o = j;
+      });
+      return o;
+    };
     const ctx = gsap.context(() => {
       els.forEach((el, i) => {
         const from = indexOf(el.dataset.station);
@@ -47,7 +56,10 @@ export function useScrollStory(sectionRefs: ReadonlyArray<RefObject<HTMLElement 
         const nextEl = els[i + 1];
         const to = indexOf(el.dataset.stationTo) ?? (nextEl ? indexOf(nextEl.dataset.station) : null) ?? from;
         const proxy = { p: from / LAST };
-        gsap.to(proxy, {
+        const sync = () => {
+          if (ownerNow() === i) writeProgress(proxy.p);
+        };
+        const tween = gsap.to(proxy, {
           p: to / LAST,
           ease: 'none',
           scrollTrigger: {
@@ -56,16 +68,13 @@ export function useScrollStory(sectionRefs: ReadonlyArray<RefObject<HTMLElement 
             end: el.dataset.storyEnd ?? 'bottom center',
             scrub: reduced ? true : SCRUB,
             invalidateOnRefresh: true,
-            onToggle: (self) => {
-              if (!self.isActive) return;
-              owner = i;
-              writeProgress(proxy.p); // the section's own update may have run before it owned the write
-            },
+            onUpdate: sync,
+            onToggle: sync,
+            onRefresh: sync,
           },
-          onUpdate: () => {
-            if (owner === i) writeProgress(proxy.p);
-          },
+          onUpdate: sync,
         });
+        trigs[i] = tween.scrollTrigger;
       });
     });
     writeProgress(0);

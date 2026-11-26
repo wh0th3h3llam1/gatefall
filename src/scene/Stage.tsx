@@ -71,14 +71,22 @@ function Attract() {
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Dev-only: window.__gf.scene = { station, quality, drawCalls }, and the fade-in once the first frame is up.
+// window.__gf.scene = { station, quality, drawCalls, drawCallsMax, … } in dev, or with `?perf` in any build
+// (read-only numbers for perf traces). The fade-in once the first frame is up.
 // ---------------------------------------------------------------------------------------------------
 type GfWindow = Window & { __gf?: Record<string, unknown>; __gfR3F?: unknown };
+const perfReadout = () =>
+  process.env.NODE_ENV === 'development' || new URLSearchParams(window.location.search).has('perf');
 function Telemetry({ onReady }: { onReady: () => void }) {
   const gl = useThree((s) => s.gl);
   const get = useThree((s) => s.get);
   const frames = useRef(0);
   const last = useRef(0);
+  const maxCalls = useRef(0);
+  const readout = useRef(false);
+  useEffect(() => {
+    readout.current = perfReadout();
+  }, []);
   useEffect(() => {
     if (process.env.NODE_ENV !== 'development') return;
     // Dev-only QA hook: render frames synchronously (a hidden tab runs no rAF) and time them.
@@ -86,6 +94,7 @@ function Telemetry({ onReady }: { onReady: () => void }) {
     w.__gfR3F = {
       advance: (ms: number) => get().advance(ms / 1000, true),
       camera: () => get().camera.position.toArray(),
+      state: () => get(),
       bench: (n = 300, stepMs = 1000 / 60) => {
         const times: number[] = [];
         let t = performance.now();
@@ -116,7 +125,8 @@ function Telemetry({ onReady }: { onReady: () => void }) {
   useFrame((state) => {
     frames.current++;
     if (frames.current === 3) onReady();
-    if (process.env.NODE_ENV !== 'development') return;
+    if (!readout.current) return;
+    maxCalls.current = Math.max(maxCalls.current, gl.info.render.calls);
     if (state.clock.elapsedTime - last.current < 0.5) return;
     last.current = state.clock.elapsedTime;
     const w = window as GfWindow;
@@ -125,6 +135,8 @@ function Telemetry({ onReady }: { onReady: () => void }) {
       station: rigState.station,
       quality: useSceneStore.getState().quality,
       drawCalls: gl.info.render.calls,
+      drawCallsMax: maxCalls.current,
+      resetMax: () => (maxCalls.current = 0),
       triangles: gl.info.render.triangles,
       textures: gl.info.memory.textures,
       geometries: gl.info.memory.geometries,

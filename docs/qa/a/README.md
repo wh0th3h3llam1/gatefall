@@ -39,7 +39,7 @@ GPU-synced (`gl.readPixels` after each synchronous frame), 300 frames, 1440×900
 |---|---|---|---|---|
 | hero, high | 56 | 3.7 | 4.4 | 0 |
 | split, high | 52 | 5.8 | 11.4 | 0 |
-| towers, high | 125 → ≤120 after cutting small shadow casters (re-measure pending) | 10.9 | 11.8 | 2 of 200 |
+| towers, high | 125 at the time (now 105, 107 with the lids down: see `docs/proof/perf/`) | 10.9 | 11.8 | 2 of 200 |
 | towers, low (1280×720) | 54 | 3.1 | 3.8 | 0 |
 
-A real 10 s Performance recording still needs a visible browser window (open item).
+Real 10 s Performance traces (production build, real GPU) are in `docs/proof/perf/`.

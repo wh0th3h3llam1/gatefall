@@ -1,0 +1,71 @@
+{
+  "scenario": "play",
+  "url": "/dev/scene?view=story&tier=high&perf",
+  "recorded": "2026-11-26T22:37:26.961Z",
+  "env": {
+    "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A788) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "viewport": [
+      1440,
+      900
+    ],
+    "dpr": 1.25,
+    "canvas": [
+      1781,
+      1125
+    ],
+    "visibility": "visible",
+    "browser": "Microsoft Edge 158 headless (new), real GPU via ANGLE D3D11",
+    "build": "next build + next start (production)"
+  },
+  "durationS": 10.25,
+  "fps": {
+    "mean": 165,
+    "frameP50ms": 6.1,
+    "frameP95ms": 6.2,
+    "frameP99ms": 6.4,
+    "frameMaxms": 6.6,
+    "framesOver20ms": 0,
+    "framesOver33ms": 0,
+    "frames": 1692
+  },
+  "window": {
+    "markedS": 10.27,
+    "note": "between performance marks gf-trace-start / gf-trace-end"
+  },
+  "longTasks": {
+    "outsideWindow": [],
+    "observer": 0,
+    "observerList": [],
+    "traceOver50ms": 0,
+    "traceList": []
+  },
+  "mainThread": {
+    "busyMs": 2350,
+    "busyPct": 22.9,
+    "tasks": 10334
+  },
+  "drawCalls": {
+    "min": 45,
+    "max": 49,
+    "mean": 47.4
+  },
+  "stationsSeen": [
+    "play"
+  ],
+  "framesByStation": {
+    "play": {
+      "frames": 1693,
+      "p50": 6.1,
+      "p95": 6.2,
+      "over33": 0
+    }
+  },
+  "storyProgressEnd": 0,
+  "storyProgressMax": 0,
+  "scroll": {
+    "max": 0,
+    "limit": 5040
+  },
+  "traceEvents": 382765
+}
