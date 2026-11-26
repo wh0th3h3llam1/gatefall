@@ -1,9 +1,11 @@
-// Scaffold placeholder by the Lead. Owner: Agent B (03_AGENT_FRONTEND.md T3).
+import type { Metadata } from 'next';
+import { PlayScreen } from '@/ui/play/PlayScreen';
+
+export const metadata: Metadata = {
+  title: 'Play · gatefall',
+  description: 'Sort each marble into its colour in 45 seconds. Every run is part of a live Flagsmith A/B test.',
+};
+
 export default function Play() {
-  return (
-    <main id="main" style={{ padding: 24 }}>
-      <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 64, margin: 0 }}>play</h1>
-      <p>The game lands at M1.</p>
-    </main>
-  );
+  return <PlayScreen />;
 }
