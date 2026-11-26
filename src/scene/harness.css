@@ -1,0 +1,165 @@
+/* Dev-only harness styles. Owner: Agent A. Not part of the product UI. */
+.hx-field {
+  background: var(--field-ink);
+  color: var(--on-field);
+}
+.hx-root {
+  position: fixed;
+  inset: 0;
+  font-family: var(--font-text-stack);
+}
+.hx-canvas {
+  position: absolute;
+  inset: 0 340px 0 0;
+}
+.hx-caption {
+  position: absolute;
+  right: 380px;
+  bottom: 48px;
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--on-field);
+}
+.hx-rail {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 340px;
+  overflow: auto;
+  padding: 16px;
+  background: var(--ground);
+  color: var(--ink);
+  font-size: 13px;
+}
+.hx-rail fieldset {
+  border: 0;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.hx-rail legend {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.hx-rail fieldset > button,
+.hx-rail fieldset button:not(.btn-fork) {
+  min-height: 28px;
+  padding: 2px 8px;
+  border: 1px solid var(--ink);
+  background: var(--ground);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.hx-rail button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--on-field);
+}
+.hx-rail label {
+  display: block;
+  margin-bottom: 12px;
+}
+.hx-rail input[type="range"] {
+  width: 100%;
+}
+.hx-mono {
+  display: block;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.hx-flag {
+  margin: 0 0 12px;
+  padding: 4px 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.hx-flag--fixed {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 5;
+}
+.hx-motif {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--ink);
+}
+
+/* story view */
+.hx-story-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+}
+.hx-story {
+  position: relative;
+  z-index: 1;
+  color: var(--on-field);
+  font-family: var(--font-text-stack);
+}
+.hx-sec {
+  min-height: 100svh;
+  padding: 24px clamp(16px, 4vw, 56px);
+}
+.hx-hero {
+  text-align: center;
+}
+.hx-h1 {
+  margin: 86px 0 16px;
+  font-family: var(--font-display-stack);
+  font-size: var(--step-display);
+  letter-spacing: var(--display-tracking);
+  line-height: var(--display-leading);
+}
+.hx-hero p {
+  max-width: 46ch;
+  margin: 0 auto;
+  font-size: 20px;
+}
+.hx-split h2,
+.hx-room h2 {
+  max-width: 11ch;
+  margin: 30vh 0 0;
+  font-family: var(--font-display-stack);
+  font-size: clamp(40px, 4.6vw, 76px);
+  letter-spacing: var(--display-tracking);
+  line-height: var(--display-leading);
+}
+.hx-room {
+  min-height: 300svh;
+}
+.hx-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+.hx-sticky p {
+  max-width: 26ch;
+  font-size: var(--step-lead);
+}
+.hx-end {
+  background: var(--ground);
+  color: var(--ink);
+  min-height: 60svh;
+}
+.hx-readout {
+  position: fixed;
+  left: 8px;
+  bottom: 8px;
+  z-index: 5;
+  margin: 0;
+  padding: 4px 8px;
+  background: var(--ground);
+  color: var(--ink);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}

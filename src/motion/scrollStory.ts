@@ -1,0 +1,67 @@
+'use client';
+// The story scroll: writes sceneStore.storyProgress (A owns the write). Owner: Agent A. UI_SPEC §7.
+//
+// useScrollStory(sectionRefs): one ScrollTrigger per section, scrub 0.8. Each section carries
+//   data-station="hopper|gate|split|towers|lever"   the station the camera is at when the section starts
+//   data-station-to="…"  (optional)                   the station it reaches when the section ends
+//                                                    (default: the next ref's data-station; the last ref holds)
+//   data-story-start / data-story-end (optional)     ScrollTrigger start/end (default "top center"/"bottom center";
+//                                                    use "top top"/"bottom bottom" on a sticky scene)
+// storyProgress = stationIndex / 4 across STORY_ORDER, so 0 = hopper and 1 = lever.
+// Reduced motion: no scrub smoothing; the rig cuts to the nearest station.
+import { useEffect, type RefObject } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { STORY_ORDER } from '@/contracts/stations';
+import type { Station } from '@/contracts/types';
+import { useSceneStore } from '@/scene/deps';
+import { SCRUB } from './tokens';
+import { prefersReducedMotion } from './useReducedMotion';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const LAST = STORY_ORDER.length - 1;
+const indexOf = (s: string | undefined | null) => {
+  const i = STORY_ORDER.indexOf(s as Station);
+  return i < 0 ? null : i;
+};
+
+function writeProgress(p: number) {
+  const v = Math.max(0, Math.min(1, p));
+  if (Math.abs(useSceneStore.getState().storyProgress - v) > 1e-4) useSceneStore.setState({ storyProgress: v });
+}
+
+export function useScrollStory(sectionRefs: ReadonlyArray<RefObject<HTMLElement | null>>) {
+  useEffect(() => {
+    const els = sectionRefs.map((r) => r.current).filter((e): e is HTMLElement => !!e);
+    if (!els.length) return;
+    const reduced = prefersReducedMotion();
+    const ctx = gsap.context(() => {
+      els.forEach((el, i) => {
+        const from = indexOf(el.dataset.station);
+        if (from === null) return;
+        const nextEl = els[i + 1];
+        const to = indexOf(el.dataset.stationTo) ?? (nextEl ? indexOf(nextEl.dataset.station) : null) ?? from;
+        const proxy = { p: from / LAST };
+        gsap.to(proxy, {
+          p: to / LAST,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: el,
+            start: el.dataset.storyStart ?? 'top center',
+            end: el.dataset.storyEnd ?? 'bottom center',
+            scrub: reduced ? true : SCRUB,
+            invalidateOnRefresh: true,
+          },
+          onUpdate: () => writeProgress(proxy.p),
+        });
+      });
+    });
+    let alive = true;
+    document.fonts?.ready.then(() => alive && ScrollTrigger.refresh());
+    return () => {
+      alive = false;
+      ctx.revert();
+    };
+  }, [sectionRefs]);
+}

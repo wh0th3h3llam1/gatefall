@@ -27,7 +27,7 @@
 | Agent | Branch | State | Last verified | Notes |
 |---|---|---|---|---|
 | Lead | main | scaffold committed | Wed 21:45: `next build`, `tsc`, `eslint` clean; `/`, `/play`, `/lab` render in the browser with 0 console errors | worktrees in `D:/Code/Hackathons/gatefall-wt/*` (no node_modules yet) |
-| A 3D/UI | agent/a-3d | not started | — | |
+| A 3D/UI | agent/a-3d | T1–T5 built, T7 code done; story-scroll verification partial | Wed (session 1): `tsc` + `eslint src/scene src/motion` clean; harness screenshots of hopper, gate, split, towers, lever and Lab shipped at 1440×900 in the browser pane (pane was hidden: no live-frame perf trace yet) | Exports: `Stage`, `StageOrPoster`, `ForkMark`, `SmoothScroll`, `useScrollStory`, `useReducedMotion`, `reveal`, `rollFigures`; CSS `src/styles/{tokens,theme,motif,motion}.css`. **Simulated:** `src/scene/_stubs.ts` (stub engine/layout/stores, delete at merge; the only seam is `src/scene/deps.ts`). Label class names for B: `lab-tower-label`, `__name`, `__k`, `data-variant`, `data-shipped`. TODO: poster.webp/og.png/favicon.svg, 10 s perf trace (needs a visible pane), 1280×720 + low-tier screenshots, replay loop check |
 | B Frontend | agent/b-front | not started | — | |
 | C Backend | agent/c-api | not started | — | |
 | D Flagsmith | agent/d-flagsmith | not started | — | critical path |
@@ -75,6 +75,11 @@
 
 ## Contract change requests
 (agents append here)
+- **A → Lead (route):** please add dev-only `app/dev/scene/page.tsx` = `export { default } from '@/scene/SceneHarness'` (A's scene harness; `?view=story`, `?tier=low`, `?motion=reduce`, `?webgl=0`).
+- **A → Lead (stations):** tuned poses live in `src/scene/cameraRig.ts` `STATION_POSES` (+ A-only `shift`, `LAB_POSES`); copy pos/target into `src/contracts/stations.ts` when convenient. Lab room sits at z −2.6 facing −z (camera views it from behind the machine).
+- **A → B (layout.ts shape A consumes):** `MARBLE_R, DISC{r,y}, GATE_POS{A,B}, BIN_POS{yellow,white,red}` (bin mouth centre), `BIN_SIZE[w,h,d]`, `HOPPER{pos,exit,r}`, `TRACKS{chute,A_left,A_right,B_left,B_right}` as marble-centre polylines. A draws rails along `CatmullRomCurve3(points,false,'centripetal')`; please sample the same curve (getPointAt by arc length) in the engine so marbles sit on the rails. Steep track ends (drops onto a blade / into a bin) have no rails.
+- **A → B (engine):** A calls `engine.startAttract()`, `engine.replay(trace, gate)` returning its length in engine seconds, and needs a speed multiplier (A sets 0.35 for replay and 0 to hold). Adapter: `src/scene/deps.ts`.
+- **A → B (Stage props):** `<StageOrPoster mode covered/>`; pass `covered` when an opaque section hides the fixed canvas.
 
 ## Setup (skills and tools for the build agents): ✅ installed Wed 21:20
 Installed in `gatefall/.claude/skills/` (committed, so every worktree has them). Playwright MCP is configured in `.mcp.json` (`@playwright/mcp@0.0.85`; Claude Code asks to approve the project MCP server on first use).

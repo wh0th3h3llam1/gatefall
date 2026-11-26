@@ -1,0 +1,35 @@
+/* Tailwind v4 mapping of the tokens. Owner: Agent A.
+   Import AFTER `@import "tailwindcss"` and ./tokens.css in app/globals.css:
+     @import "tailwindcss";
+     @import "../src/styles/tokens.css";
+     @import "../src/styles/theme.css";
+     @import "../src/styles/motif.css";
+     @import "../src/styles/motion.css";
+   `inline` keeps the utilities pointing at the live custom properties. */
+@theme inline {
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-field: var(--field-ink);
+  --color-on-field: var(--on-field);
+  --color-mid: var(--mid);
+  --color-signal: var(--signal);
+
+  --font-display: var(--font-display-stack);
+  --font-text: var(--font-text-stack);
+
+  --text-small: var(--step-small);
+  --text-body: var(--step-body);
+  --text-lead: var(--step-lead);
+  --text-head: var(--step-head);
+  --text-display: var(--step-display);
+
+  --ease-out: var(--ease-out);
+  --ease-expo: var(--ease-expo);
+  --ease-in-out: var(--ease-in-out);
+
+  --radius-none: 0;
+}
