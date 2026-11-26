@@ -120,14 +120,14 @@ export function Cam({ arm, range, peak, position, q }: CamProps) {
   return (
     <group position={position}>
       {/* spindle and foot */}
-      <mesh position={[0, 0.06, 0]} material={m.inkEnamel} castShadow receiveShadow>
+      <mesh position={[0, 0.06, 0]} material={m.inkEnamel} receiveShadow>
         <cylinderGeometry args={[0.16, 0.19, 0.12, 40]} />
       </mesh>
       <mesh position={[0, 0.12 + (CAM_H + 0.2) / 2, 0]} material={m.brassDark}>
         <cylinderGeometry args={[0.014, 0.014, CAM_H + 0.2, 10]} />
       </mesh>
       <group ref={g} position={[0, 0.2, 0]}>
-        <mesh geometry={geo} material={m.brass} castShadow />
+        <mesh geometry={geo} material={m.brass} />
       </group>
     </group>
   );

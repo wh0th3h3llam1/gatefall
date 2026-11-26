@@ -25,6 +25,7 @@ const SUNK = -(TOWER_H + 0.6);
 function useLift() {
   const g = useRef<Group>(null);
   const [up, setUp] = useState(false);
+  const warm = useRef(0);
   useFrame((_, dt) => {
     if (!g.current) return;
     const st = useSceneStore.getState();
@@ -32,7 +33,10 @@ function useLift() {
     if (st.reducedMotion) g.current.position.y = want;
     else easing.damp(g.current.position, 'y', want, 0.32, Math.min(0.05, dt));
     const y = g.current.position.y;
-    g.current.visible = y > SUNK + 0.02;
+    // Warm-up: the first frames draw the sunk room (under the disc) so its shaders and the transmission
+    // target compile during the canvas fade-in, not mid-scroll when the room first rises.
+    warm.current++;
+    g.current.visible = y > SUNK + 0.02 || warm.current <= 3;
     const isUp = y > -0.05;
     if (isUp !== up) setUp(isUp); // labels appear once the room has landed (a threshold, not per frame)
   });

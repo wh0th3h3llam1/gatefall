@@ -34,7 +34,7 @@ export const STATION_POSES: Record<Station, Pose> = {
 
 /** /lab: the rail sits left of the canvas, so the subject is centred and the lever is in frame. */
 export const LAB_POSES: Partial<Record<Station, Pose>> = {
-  towers: { pos: [1.2, 3.4, -13.4], target: [-0.45, 1.15, -2.6], shift: [0, 0.02] },
+  towers: { pos: [1.4, 3.3, -13.0], target: [-0.3, 1.45, -2.6], shift: [0, 0] },
   lever: { pos: [-4.4, 2.2, -8.6], target: [-2.0, 0.95, -2.6], shift: [0, 0] },
 };
 
@@ -43,7 +43,8 @@ export const PLAY_POSE: Pose = { pos: [0, 2.15, 9.4], target: [0.05, 1.72, 0], s
 
 export function replayPose(gate: 'A' | 'B'): Pose {
   const [x, y, z] = GATE_POS[gate];
-  return { pos: [x + 0.85, y + 0.35, z + 2.5], target: [x - 0.05, y - 0.18, z], shift: [0.2, 0] };
+  // close enough to read the blade, wide enough to keep the marble's path to the bins in frame
+  return { pos: [x + 0.7, y + 0.45, z + 4.3], target: [x - 0.05, y - 0.45, z], shift: [0.2, 0] };
 }
 
 /** Read by Stage for window.__gf.scene. */

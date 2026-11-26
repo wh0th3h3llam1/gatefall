@@ -179,16 +179,16 @@ export function Tower({
   return (
     <group position={position}>
       {/* plinth plate: turns accent on the winner once shipped */}
-      <mesh position={[0, BASE_H / 2, 0]} material={plate} castShadow receiveShadow>
+      <mesh position={[0, BASE_H / 2, 0]} material={plate} receiveShadow>
         <cylinderGeometry args={[TOWER_R_OUT + 0.07, TOWER_R_OUT + 0.09, BASE_H, 64]} />
       </mesh>
       <mesh position={[0, BASE_H + glassH / 2, 0]} geometry={glassGeo} material={m.glass} />
       <mesh position={[0, TOWER_H, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.brass}>
         <torusGeometry args={[TOWER_R_OUT, 0.016, 10, 64]} />
       </mesh>
-      <instancedMesh ref={mesh} args={[geo, mat, TOWER_CAP]} castShadow={q === 'high'} frustumCulled={false} />
+      <instancedMesh ref={mesh} args={[geo, mat, TOWER_CAP]} frustumCulled={false} />
       <group ref={lid} position={[0, TOWER_H + 0.7, 0]} visible={shipped}>
-        <mesh position={[0, 0.03, 0]} material={m.brass} castShadow>
+        <mesh position={[0, 0.03, 0]} material={m.brass}>
           <cylinderGeometry args={[TOWER_R_OUT + 0.03, TOWER_R_OUT + 0.03, 0.06, 64]} />
         </mesh>
         <mesh position={[0, 0.1, 0]} material={m.brass}>

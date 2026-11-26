@@ -75,14 +75,14 @@ function Hopper({ q }: { q: Quality }) {
   return (
     <group position={[hx, hy, hz]}>
       <mesh geometry={lathe} material={m.enamel} castShadow receiveShadow />
-      <mesh position={[0, 0.225, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.brass} castShadow>
+      <mesh position={[0, 0.225, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.brass}>
         <torusGeometry args={[HOPPER.r - 0.005, 0.028, 12, 96]} />
       </mesh>
       <mesh position={[0, -0.26 - neckH / 2, 0]} material={m.brass}>
         <cylinderGeometry args={[0.085, 0.085, Math.max(0.02, neckH), 24, 1, true]} />
       </mesh>
       {/* Column down to the disc, behind the bowl */}
-      <mesh position={[0, -hy / 2 - 0.05, -0.32]} material={m.brassDark} castShadow>
+      <mesh position={[0, -hy / 2 - 0.05, -0.32]} material={m.brassDark}>
         <cylinderGeometry args={[0.035, 0.05, hy - 0.1, 16]} />
       </mesh>
       <mesh position={[0, -0.12, -0.2]} rotation={[Math.PI / 2, 0, 0]} material={m.brassDark}>
@@ -199,7 +199,7 @@ function Tracks({ q }: { q: Quality }) {
   return (
     <group>
       <mesh geometry={rails} material={m.brass} castShadow receiveShadow />
-      <instancedMesh ref={setTies} args={[tieGeo, m.brassDark, ties.length]} castShadow />
+      <instancedMesh ref={setTies} args={[tieGeo, m.brassDark, ties.length]} />
       <instancedMesh ref={setPosts} args={[postGeo, m.brassDark, posts.length]} castShadow />
     </group>
   );
@@ -255,11 +255,17 @@ function Gate({ id, q }: { id: GateId; q: Quality }) {
           onPointerOver={onOver}
           onPointerOut={onOut}
         />
-        <mesh position={[0, 0.19, 0]} material={m.accentEnamel} castShadow>
+        <mesh position={[0, 0.19, 0]} material={m.accentEnamel}>
           <boxGeometry args={[0.44, 0.05, 0.18]} />
         </mesh>
         <mesh position={[0, -0.01, 0.081]}>
-          <meshPhysicalMaterial ref={face} map={forkTexture('left')} roughness={0.4} clearcoat={1} clearcoatRoughness={0.15} />
+          <meshPhysicalMaterial
+            ref={face}
+            map={forkTexture('left')}
+            roughness={0.4}
+            clearcoat={1}
+            clearcoatRoughness={0.15}
+          />
           <planeGeometry args={[0.24, 0.24]} />
         </mesh>
       </group>
@@ -272,7 +278,7 @@ function Gate({ id, q }: { id: GateId; q: Quality }) {
         <mesh position={[0, -0.16, 0]} material={m.brass} castShadow>
           <boxGeometry args={[0.07, 0.32, 0.16]} />
         </mesh>
-        <mesh position={[0, -0.34, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.accentEnamel} castShadow>
+        <mesh position={[0, -0.34, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.accentEnamel}>
           <cylinderGeometry args={[0.045, 0.045, 0.17, 20]} />
         </mesh>
       </group>

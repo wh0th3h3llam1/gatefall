@@ -15,7 +15,7 @@ import { LabRoom } from './LabRoom';
 import { DiscShadow, KeyLight, StudioEnvironment } from './lighting';
 import { Machine } from './Machine';
 import { Marbles } from './Marbles';
-import { DPR, initialQuality, setQuality } from './quality';
+import { DPR, forcedTier, initialQuality, setQuality } from './quality';
 import { ReplayScene } from './ReplayScene';
 
 export interface StageProps {
@@ -85,6 +85,7 @@ function Telemetry({ onReady }: { onReady: () => void }) {
     const w = window as GfWindow;
     w.__gfR3F = {
       advance: (ms: number) => get().advance(ms / 1000, true),
+      camera: () => get().camera.position.toArray(),
       bench: (n = 300, stepMs = 1000 / 60) => {
         const times: number[] = [];
         let t = performance.now();
@@ -99,7 +100,16 @@ function Telemetry({ onReady }: { onReady: () => void }) {
         }
         times.sort((x, y) => x - y);
         const q = (f: number) => +times[Math.min(n - 1, Math.floor(n * f))].toFixed(2);
-        return { n, p50: q(0.5), p95: q(0.95), p99: q(0.99), max: q(1), over16: times.filter((x) => x > 16.7).length, over50: times.filter((x) => x > 50).length, calls: gl.info.render.calls };
+        return {
+          n,
+          p50: q(0.5),
+          p95: q(0.95),
+          p99: q(0.99),
+          max: q(1),
+          over16: times.filter((x) => x > 16.7).length,
+          over50: times.filter((x) => x > 50).length,
+          calls: gl.info.render.calls,
+        };
       },
     };
   }, [gl, get]);
@@ -159,7 +169,11 @@ export function Stage({ mode, covered = false, className }: StageProps) {
         onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
         aria-hidden="true"
       >
-        <PerformanceMonitor onDecline={() => setQuality('low')} flipflops={3} onFallback={() => setQuality('low')} />
+        <PerformanceMonitor
+          onDecline={() => !forcedTier() && setQuality('low')}
+          flipflops={3}
+          onFallback={() => !forcedTier() && setQuality('low')}
+        />
         <Suspense fallback={null}>
           <StudioEnvironment />
           <KeyLight q={quality} />

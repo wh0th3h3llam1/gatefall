@@ -5,7 +5,8 @@
 //   data-station="hopper|gate|split|towers|lever"   the station the camera is at when the section starts
 //   data-station-to="…"  (optional)                   the station it reaches when the section ends
 //                                                    (default: the next ref's data-station; the last ref holds)
-//   data-story-start / data-story-end (optional)     ScrollTrigger start/end (default "top center"/"bottom center";
+//   data-story-start / data-story-end (optional)     ScrollTrigger start/end (default "top center"/"bottom center",
+//                                                    the first section starts "top top" so the page opens on it;
 //                                                    use "top top"/"bottom bottom" on a sticky scene)
 // storyProgress = stationIndex / 4 across STORY_ORDER, so 0 = hopper and 1 = lever.
 // Reduced motion: no scrub smoothing; the rig cuts to the nearest station.
@@ -36,6 +37,9 @@ export function useScrollStory(sectionRefs: ReadonlyArray<RefObject<HTMLElement 
     const els = sectionRefs.map((r) => r.current).filter((e): e is HTMLElement => !!e);
     if (!els.length) return;
     const reduced = prefersReducedMotion();
+    // Only the most recently active section writes, so the tweens' initial renders on refresh never
+    // fight, and a scrub that finishes after its section has scrolled past still lands on its end value.
+    let owner = 0;
     const ctx = gsap.context(() => {
       els.forEach((el, i) => {
         const from = indexOf(el.dataset.station);
@@ -48,15 +52,23 @@ export function useScrollStory(sectionRefs: ReadonlyArray<RefObject<HTMLElement 
           ease: 'none',
           scrollTrigger: {
             trigger: el,
-            start: el.dataset.storyStart ?? 'top center',
+            start: el.dataset.storyStart ?? (i === 0 ? 'top top' : 'top center'),
             end: el.dataset.storyEnd ?? 'bottom center',
             scrub: reduced ? true : SCRUB,
             invalidateOnRefresh: true,
+            onToggle: (self) => {
+              if (!self.isActive) return;
+              owner = i;
+              writeProgress(proxy.p); // the section's own update may have run before it owned the write
+            },
           },
-          onUpdate: () => writeProgress(proxy.p),
+          onUpdate: () => {
+            if (owner === i) writeProgress(proxy.p);
+          },
         });
       });
     });
+    writeProgress(0);
     let alive = true;
     document.fonts?.ready.then(() => alive && ScrollTrigger.refresh());
     return () => {

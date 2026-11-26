@@ -15,9 +15,12 @@ import { STORY_ORDER } from '@/contracts/stations';
 import { SmoothScroll } from '@/motion/SmoothScroll';
 import { useScrollStory } from '@/motion/scrollStory';
 import { reveal } from '@/motion/reveal';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useSceneStore } from './deps';
 import { flip, startStubLoop, useGameStore } from './_stubs';
 import { ForkMark } from './ForkMark';
+import { rigState } from './cameraRig';
 import { StageOrPoster } from './StageOrPoster';
 
 const LAB_PRESETS: Record<string, LabSceneData | null> = {
@@ -330,6 +333,33 @@ function ProgressReadout() {
 }
 
 // ---------------------------------------------------------------------------------------------------
+// QA capture (dev only): render one frame synchronously, copy the WebGL canvas (optionally onto the field
+// colour), and POST it to a local receiver the developer runs. DOM overlays (labels, rail) are not included.
+async function capture(
+  name: string,
+  opts: { bg?: string | null; type?: string; quality?: number; endpoint?: string } = {},
+) {
+  const gl = document.querySelector<HTMLCanvasElement>('[data-testid="stage"] canvas');
+  if (!gl) throw new Error('no canvas');
+  const r3f = (window as Window & { __gfR3F?: { advance: (ms: number) => void } }).__gfR3F;
+  r3f?.advance(performance.now());
+  const c = document.createElement('canvas');
+  c.width = gl.width;
+  c.height = gl.height;
+  const g = c.getContext('2d')!;
+  if (opts.bg !== null) {
+    g.fillStyle = opts.bg ?? '#0d2a1c';
+    g.fillRect(0, 0, c.width, c.height);
+  }
+  g.drawImage(gl, 0, 0);
+  const dataUrl = c.toDataURL(opts.type ?? 'image/png', opts.quality ?? 0.92);
+  const res = await fetch(opts.endpoint ?? 'http://127.0.0.1:3199/', {
+    method: 'POST',
+    body: JSON.stringify({ name, dataUrl }),
+  });
+  return res.text();
+}
+
 export default function SceneHarness() {
   const view = useView();
   useEffect(() => startStubLoop(), []);
@@ -341,6 +371,10 @@ export default function SceneHarness() {
       game: () => useGameStore.getState(),
       presets: LAB_PRESETS,
       nearMiss: DEMO_NEAR_MISS,
+      ScrollTrigger,
+      gsap,
+      rig: rigState,
+      capture,
     };
   }, []);
   useEffect(() => {

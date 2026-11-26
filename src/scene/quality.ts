@@ -9,6 +9,13 @@ export function setQuality(q: Quality) {
   if (useSceneStore.getState().quality !== q) useSceneStore.setState({ quality: q });
 }
 
+/** `?tier=low|high` pins the tier for QA; the PerformanceMonitor is then ignored. */
+export function forcedTier(): Quality | null {
+  if (typeof window === 'undefined') return null;
+  const t = new URLSearchParams(window.location.search).get('tier');
+  return t === 'low' || t === 'high' ? t : null;
+}
+
 /** A coarse first guess before the monitor has data: phones and low-memory devices start low. */
 export function initialQuality(): Quality {
   if (typeof window === 'undefined') return 'high';

@@ -34,10 +34,10 @@ export function Lever3D({ position, q }: { position: [number, number, number]; q
         <cylinderGeometry args={[0.07, 0.07, 0.08, 24]} />
       </mesh>
       <group ref={arm} position={[0, 0.74, 0.3]}>
-        <mesh position={[0, 0.34, 0]} material={m.brass} castShadow>
+        <mesh position={[0, 0.34, 0]} material={m.brass}>
           <cylinderGeometry args={[0.028, 0.034, 0.68, 16]} />
         </mesh>
-        <mesh position={[0, 0.72, 0]} material={m.accentEnamel} castShadow>
+        <mesh position={[0, 0.72, 0]} material={m.accentEnamel}>
           <sphereGeometry args={[0.1, 32, 20]} />
         </mesh>
       </group>
