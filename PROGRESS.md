@@ -14,7 +14,7 @@
 |---|---|---|
 | Plan docs | Wed 21:00 | ✅ done |
 | M0 Foundations | Wed 23:30 | 🟡 scaffold done and pushed to GitHub (public); Flagsmith setup pending |
-| M1 Playable + experiment started | Thu 10:00 | ⏳ |
+| M1 Playable + experiment started | Thu 10:00 | 🟡 main merged Thu 09:20 PT (D, C, B, E; A still working). Real Flagsmith client and admin wired in. Verified in the browser at 1440: a `/play` run as `demo_near_miss` (exposed=true, near-miss caption, calls to edge `flags/`, `identities/` and `events.api.flagsmith.com/v1/events`). Dev 698 results show the near_miss arm enrolled. Prod 545 is still a draft: it needs the Vercel prod deploy (Vercel account: user). |
 | Deploy + traffic wave 1 | Thu 12:00 | ⏳ |
 | M2 Story + Lab | Thu 22:00 | ⏳ |
 | M3 Ship | Fri 16:00 | ⏳ |
@@ -29,9 +29,9 @@
 | Lead | main | scaffold committed | Wed 21:45: `next build`, `tsc`, `eslint` clean; `/`, `/play`, `/lab` render in the browser with 0 console errors | worktrees in `D:/Code/Hackathons/gatefall-wt/*` (no node_modules yet) |
 | A 3D/UI | agent/a-3d | not started | — | |
 | B Frontend | agent/b-front | T1–T5 done: engine + /play (M1), / story page, /lab | Thu PT: `npm test` 24 pass, `tsc`, `eslint`, `next build` clean (/, /play, /lab static). Headless Chromium: /play both arms (1 exposure/session, exactly 1 `replay` per Play Again incl. held Enter and double-click, pause on hide, identify-failure toast); / at 1440/1280/768/390 (headings ≤ 2 lines, no h-scroll, slider sets station, CTA stores `gf.handle`); /lab real+sim tabs, Proof (Esc returns focus), refresh, wrong/right passcode, lever drag and button open ShipDialog, SHIP gate, shipped badge. Only console errors: 404s from C’s unmerged routes. Screenshots `docs/qa/b/` | **Mocks (all labelled in UI):** Flagsmith client stub `src/ui/_stubs/flagsmith.ts` (sends nothing; dev chip says "stub client"; swap = one line in `src/ui/flagsmith.ts`). API fallback `src/ui/_stubs/labApi.ts` from `tests/fixtures/*.sim.json`, dev only and only on 404; stub passcode is `stub`, stub ship sends nothing. 2D stand-ins until A lands: `src/ui/play/MachineView2D.tsx` (/play, hero), `src/ui/lab/Towers2D.tsx` (/lab). Example end-screen numbers on / (`src/game/fixtures/demoTrace.ts`, labelled "Example run"). **Open:** nav ink over the half-dark How-it-works chapter; marble progress rail (§2.1) not built; A’s `reveal`/`useScrollStory` not wired; T6 polish not started. **Request (Lead):** the Turbopack `*.css` rule in `next.config.ts` breaks CSS Modules (classes come back `undefined`); B uses prefixed global CSS. Selectors: `start`, `gate-A`, `gate-B`, `play-again`, `endscreen`, `variant-caption`, `debug-chip`, `lab-source-real|sim`, `proof-open`, `ship-open`, `ship-confirm`, `shipped-badge`, `what-this-means`. Dev: `?speed=`, `?as=demo_control|demo_near_miss`, `?fsfail=1`. |
-| C Backend | agent/c-api | not started | — | |
-| D Flagsmith | agent/d-flagsmith | not started | — | critical path |
-| E QA/Demo | agent/e-qa | not started | — | starts at M1 |
+| C Backend | agent/c-api | T1–T4 done (T5 not started) | Wed 22:10 PT: every route curl-verified on dev :3302 (see `docs/proof/api/README.md`). `tsc`, `eslint` and `next build` are clean. `grep -r "Api-Key" .next/static` is empty, and no env/admin key value appears in `.next/static` or the proof files | **⚠ Ship was tested on DEVELOPMENT experiment 543, which is now COMPLETED (rollout variant 37020). Recreate and start a dev experiment if /play dev testing needs one.** Sim 544 and prod 545 were not touched (only a results refresh on sim). Results use the fetch Data Cache (60 s, tag `results-<source>`, only 200s are stored). Refresh and Ship call `revalidateTag(tag,{expire:0})`. Flagsmith admin calls go through `src/server/_flagsmithStub.ts` (real fetches, no mock data) until D's `admin.ts`/`mapResults.ts` merge. The swap point is `src/server/flagsmith.ts`, and the signatures are in the side-session note `c-api-signatures-for-D.md`. The operator rate limit is in-memory, per instance, and resets on a cold start. `/api/config` is prerendered at build, so `operatorEnabled` and `sources` follow the build-time env. |
+| D Flagsmith | agent/d-flagsmith | T4, T7 done; T8 index started | Thu 06:30 UTC: `npm test` 24/24, `tsc` clean (after `npx next typegen`), eslint clean; `verify:live --env simulation` PASS; `npm run sim --players 40 --seed 8` sent 153 events | SDK 12.4.0 names checked against types.d.ts. `preventFetch` throws without defaultFlags, so not used. Node strip-types needs `.ts` specifiers: scripts/tests register `scripts/ts-hooks.mjs` and import dynamically (alternative: Lead adds `allowImportingTsExtensions`). admin.ts/mapResults.ts match C's note (`mapResults(exp, raw)`). Pre-exposure run events are held and sent after the exposure. |
+| E QA/Demo | agent/e-qa | harness ready; all feature specs `fixme` until merge | Thu 06:10 PT: fresh prod build on :3304 (dev env only). smoke 5/5 ✅, api secrets 3/3 ✅, visual 21/21 ✅ (7 projects), motion self-test 1/1 ✅, a11y 2/3 (❌ QA-001 axe on scaffold `/`) | `docs/qa/STATUS.md` (every 02–05 item NOT TESTED). To enable a suite after a merge, flip `MERGED.<feature>` in `tests/support/features.ts`. The test server redirects the "real" source to the **dev** experiment and uses a derived operator passcode. Ship tests need `GF_QA_ALLOW_SHIP=1`. Requests: B exposes `__gf.scene.replay`; Lead pins `playwright-core` 1.65.0 (axe type clash) |
 
 ## Verified / Mocked / Failed
 | Item | Status | Evidence |
@@ -58,6 +58,7 @@
 - Next 16.4.6 scaffolds with `cacheComponents: true` and `partialPrefetching: true`. The bundled docs at `node_modules/next/dist/docs/` must be read before writing routes or caching.
 
 ## Blockers
+- **D (Thu 06:20 UTC): dev experiment 543 was COMPLETED with `variant` at 06:09 UTC (not by D; likely a Ship test).** Dev now serves near_miss 100% and nothing is enrolled, so `verify:live --env development` FAILS and the `?as=` demo ids are stale. Fix: `node --experimental-strip-types scripts/reset-sim.ts --env development --yes --write-env`, then `scripts/find-demo-identities.ts`, then verify:live. D's run of it was blocked by the permission classifier; needs Lead approval. Ship tests should target sim, not dev.
 - **R1 (closed Wed 22:00):** Experimentation and the managed warehouse work on the free Cloud plan. Results recompute in under 60 s after a refresh.
 - **Watch: split balance.** Sim bucketing came out 96/64 (n=160, binomial p≈0.01) and dev 8/16. `srm_p_value` was null. Re-check with real UUID identities. If the imbalance persists, ask in Flagsmith Discord and show `srm_p_value` in the Lab.
 - **Security note:** the Organisation API key was pasted into the chat transcript. Rotate it after the hackathon (Organisation Settings → API Keys).
@@ -75,6 +76,7 @@
 
 ## Contract change requests
 (agents append here)
+- **E, Thu 06:15 PT (§10 `window.__gf`):** add `scene.replay: boolean` (true when `sceneStore.replay` is set) to the development-only `window.__gf`, so E can verify 03 acceptance "only the near_miss arm sets `sceneStore.replay`". Without it, `smoke.spec.ts` arm tests fail with a clear message.
 
 ## Setup (skills and tools for the build agents): ✅ installed Wed 21:20
 Installed in `gatefall/.claude/skills/` (committed, so every worktree has them). Playwright MCP is configured in `.mcp.json` (`@playwright/mcp@0.0.85`; Claude Code asks to approve the project MCP server on first use).

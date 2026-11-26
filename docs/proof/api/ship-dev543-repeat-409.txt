@@ -1,0 +1,12 @@
+$ curl -X POST -H Origin: http://localhost:3302 -H Content-Type: application/json -b C:/Users/Ash/AppData/Local/Temp/claude/4e86b980f9a874b0/17423390-f5a1-460f-a25f-8417736e0483/scratchpad/jar.txt -d {"decision":"variant","confirm":"SHIP"} http://localhost:3302/api/lab/ship?source=sim
+
+HTTP/1.1 409 Conflict
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json
+Date: Thu, 26 Nov 2026 06:09:14 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"ok":false,"upstream":{"method":"POST","path":"/environments/***/experiments/543/complete/","status":0,"requestBody":{"rollout_decision":"variant","rollout_variant":37020},"responseBody":null},"experiment":{"id":543,"name":"End-screen near miss","hypothesis":"If the end screen replays the marble you lost by the smallest margin, more players start another run, because a near miss reads as 'almost' rather than 'failed'. We expect the share of players who replay at least once to rise.","status":"completed","startedAt":"2026-11-26T05:52:46.857453Z","endedAt":"2026-11-26T06:09:12.934937Z","rolloutDecision":"variant"},"error":{"code":"ALREADY_COMPLETED","message":"Experiment already completed (variant)."}}

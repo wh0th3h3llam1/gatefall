@@ -1,0 +1,49 @@
+{
+  "env": "simulation",
+  "startedAt": "2026-11-26T06:22:49.030Z",
+  "pass": true,
+  "checks": [
+    {
+      "step": "admin: key belongs to env",
+      "ok": true,
+      "ms": 1238,
+      "detail": "simulation (id 120741)"
+    },
+    {
+      "step": "admin: warehouse connection",
+      "ok": true,
+      "ms": 440,
+      "detail": "connection 12730, total_events_received 750"
+    },
+    {
+      "step": "client: ensureIdentified (identify)",
+      "ok": true,
+      "ms": 191,
+      "detail": "gf_5342a547-595c-46b4-9867-c769ae7c54c0 → near_miss"
+    },
+    {
+      "step": "client: recordExposure (getExperimentFlag)",
+      "ok": true,
+      "ms": 1,
+      "detail": "enrolled in experiment 544"
+    },
+    {
+      "step": "client: track + flushEvents",
+      "ok": true,
+      "ms": 635,
+      "detail": "$flag_exposure + 3 events (run_started, run_finished, replay) flushed"
+    },
+    {
+      "step": "warehouse: events received",
+      "ok": true,
+      "ms": 6099,
+      "detail": "total_events_received 750 → 754 (+4 expected)"
+    },
+    {
+      "step": "warehouse: event names listed",
+      "ok": true,
+      "ms": 1122,
+      "detail": "run_finished, $flag_exposure, run_started, replay"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+$ curl -X POST -H Origin: http://localhost:3302 -H Content-Type: application/json -b C:/Users/Ash/AppData/Local/Temp/claude/4e86b980f9a874b0/17423390-f5a1-460f-a25f-8417736e0483/scratchpad/jar.txt -d {"decision":"variant","confirm":"SHIP"} http://localhost:3302/api/lab/ship?source=sim
+
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json
+Date: Thu, 26 Nov 2026 06:09:13 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"ok":true,"upstream":{"method":"POST","path":"/environments/***/experiments/543/complete/","status":200,"requestBody":{"rollout_decision":"variant","rollout_variant":37020},"responseBody":{"id":543,"feature":{"id":305051,"name":"end_screen","type":"MULTIVARIATE","initial_value":"scorecard","multivariate_options":[{"id":37020,"uuid":"69c78bf1-adc2-4134-aed8-036640fd7175","type":"unicode","integer_value":null,"string_value":"near_miss","boolean_value":null,"default_percentage_allocation":0,"key":"near_miss"}]},"name":"End-screen near miss","hypothesis":"If the end screen replays the marble you lost by the smallest margin, more players start another run, because a near miss reads as 'almost' rather than 'failed'. We expect the share of players who replay at least once to rise.","status":"completed","metrics":[{"id":590,"metric":542,"metric_name":"Replayed","aggregation":"occurrence","direction":"up","expected_direction":"increase","created_at":"2026-11-26T05:52:29.896229Z"},{"id":591,"metric":543,"metric_name":"Replays per player","aggregation":"count","direction":"up","expected_direction":"increase","created_at":"2026-11-26T05:52:29.896240Z"},{"id":592,"metric":544,"metric_name":"Runs finished","aggregation":"count","direction":"up","expected_direction":"not_decrease","created_at":"2026-11-26T05:52:29.896246Z"}],"created_at":"2026-11-26T05:52:29.893707Z","updated_at":"2026-11-26T06:09:13.330894Z","started_at":"2026-11-26T05:52:46.857453Z","ended_at":"2026-11-26T06:09:12.934937Z","rollout_decision":"variant","rollout_variant":37020}},"experiment":{"id":543,"name":"End-screen near miss","hypothesis":"If the end screen replays the marble you lost by the smallest margin, more players start another run, because a near miss reads as 'almost' rather than 'failed'. We expect the share of players who replay at least once to rise.","status":"completed","startedAt":"2026-11-26T05:52:46.857453Z","endedAt":"2026-11-26T06:09:12.934937Z","rolloutDecision":"variant"}}
