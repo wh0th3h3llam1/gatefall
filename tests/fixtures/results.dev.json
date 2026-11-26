@@ -1,0 +1,93 @@
+{
+  "results": {
+    "as_of": "2026-11-26T05:53:32.483121Z",
+    "last_error_at": null,
+    "refresh_requested_at": "2026-11-26T05:53:32.429438Z",
+    "payload": {
+      "metrics": [
+        {
+          "variants": {
+            "control": {
+              "n": 8,
+              "sum": 2,
+              "sum_squares": 2
+            },
+            "near_miss": {
+              "n": 16,
+              "sum": 6,
+              "sum_squares": 6
+            }
+          },
+          "inference": {
+            "near_miss": null
+          },
+          "metric_id": 542,
+          "conversions_timeseries": {
+            "points": [
+              {
+                "bucket": "2026-11-26T05:00:00+00:00",
+                "converted_identities": {
+                  "control": 2,
+                  "near_miss": 6
+                }
+              }
+            ],
+            "granularity": "hour"
+          }
+        },
+        {
+          "variants": {
+            "control": {
+              "n": 8,
+              "sum": 2,
+              "sum_squares": 2
+            },
+            "near_miss": {
+              "n": 16,
+              "sum": 6,
+              "sum_squares": 6
+            }
+          },
+          "inference": {
+            "near_miss": null
+          },
+          "metric_id": 543,
+          "conversions_timeseries": null
+        },
+        {
+          "variants": {
+            "control": {
+              "n": 8,
+              "sum": 8,
+              "sum_squares": 8
+            },
+            "near_miss": {
+              "n": 16,
+              "sum": 16,
+              "sum_squares": 16
+            }
+          },
+          "inference": {
+            "near_miss": null
+          },
+          "metric_id": 544,
+          "conversions_timeseries": null
+        }
+      ],
+      "srm_p_value": null,
+      "exposures_timeseries": {
+        "points": [
+          {
+            "bucket": "2026-11-26T05:00:00+00:00",
+            "new_identities": {
+              "control": 8,
+              "near_miss": 16
+            }
+          }
+        ],
+        "granularity": "hour"
+      }
+    },
+    "is_final": false
+  }
+}
