@@ -1,0 +1,12 @@
+$ curl -X POST -H Origin: http://localhost:3302 -H Content-Type: application/json -d {"decision":"variant","confirm":"SHIP"} http://localhost:3302/api/lab/ship?source=sim
+
+HTTP/1.1 401 Unauthorized
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json
+Date: Thu, 26 Nov 2026 06:08:37 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"ok":false,"upstream":{"method":"POST","path":"","status":0,"requestBody":{},"responseBody":null},"experiment":null,"error":{"code":"NOT_OPERATOR","message":"Operator passcode required."}}
