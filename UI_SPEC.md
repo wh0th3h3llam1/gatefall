@@ -173,3 +173,4 @@ SVG on a 24×24 grid (scaled everywhere): stem `M12 24 V14`, arcs `M12 14 C12 9 
 ## 11. QA issues log
 
 (E appends: date · screen · width · issue · severity · status. The Lead triages the top 3 per round.)
+- 2026-11-26 · `/` (scaffold placeholder) · all widths · QA-001: axe `link-in-text-block` (serious) ×2: the inline `/play` and `/lab` links differ from body text by colour only (yellow, no underline). Gate is 0 serious/critical. Owner B: underline inline links or give them a non-colour cue when `app/page.tsx` is built. Evidence: `npx playwright test --project=a11y` · serious · open

@@ -31,7 +31,7 @@
 | B Frontend | agent/b-front | not started | — | |
 | C Backend | agent/c-api | not started | — | |
 | D Flagsmith | agent/d-flagsmith | not started | — | critical path |
-| E QA/Demo | agent/e-qa | not started | — | starts at M1 |
+| E QA/Demo | agent/e-qa | harness ready; all feature specs `fixme` until merge | Thu 06:10 PT: fresh prod build on :3304 (dev env only). smoke 5/5 ✅, api secrets 3/3 ✅, visual 21/21 ✅ (7 projects), motion self-test 1/1 ✅, a11y 2/3 (❌ QA-001 axe on scaffold `/`) | `docs/qa/STATUS.md` (every 02–05 item NOT TESTED). To enable a suite after a merge, flip `MERGED.<feature>` in `tests/support/features.ts`. The test server redirects the "real" source to the **dev** experiment and uses a derived operator passcode. Ship tests need `GF_QA_ALLOW_SHIP=1`. Requests: B exposes `__gf.scene.replay`; Lead pins `playwright-core` 1.65.0 (axe type clash) |
 
 ## Verified / Mocked / Failed
 | Item | Status | Evidence |
@@ -75,6 +75,7 @@
 
 ## Contract change requests
 (agents append here)
+- **E, Thu 06:15 PT (§10 `window.__gf`):** add `scene.replay: boolean` (true when `sceneStore.replay` is set) to the development-only `window.__gf`, so E can verify 03 acceptance "only the near_miss arm sets `sceneStore.replay`". Without it, `smoke.spec.ts` arm tests fail with a clear message.
 
 ## Setup (skills and tools for the build agents): ✅ installed Wed 21:20
 Installed in `gatefall/.claude/skills/` (committed, so every worktree has them). Playwright MCP is configured in `.mcp.json` (`@playwright/mcp@0.0.85`; Claude Code asks to approve the project MCP server on first use).
