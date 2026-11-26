@@ -24,18 +24,24 @@ const dayTime = new Intl.DateTimeFormat(undefined, { weekday: 'short', hour: '2-
 const clock = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
 const signed = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${fmtPct1(Math.abs(x))}%`;
 
+const PASS_ERRORS: Record<number, string> = {
+  429: 'Too many tries. Wait 10 minutes.',
+  503: 'Shipping isn’t enabled on this deployment (no presenter passcode is set).',
+  403: 'Open the lab from its own address, then try again.',
+};
+
 function statusLine(status: string | undefined, startedAt: string | null | undefined, endedAt: string | null | undefined): string {
   if (!status) return 'No experiment found';
   if (status === 'running' && startedAt) return `Running since ${dayTime.format(new Date(startedAt))}`;
   if (status === 'completed' && endedAt) return `Completed ${dayTime.format(new Date(endedAt))}`;
-  if (status === 'draft') return 'Not started yet';
+  if (status === 'draft' || status === 'created') return 'Not started yet';
   return status[0].toUpperCase() + status.slice(1);
 }
 
 export function LabScreen() {
   const params = useSearchParams();
   const source: DataSource = params.get('source') === 'sim' ? 'sim' : 'real';
-  const { data, stub, error, errorStatus, reload } = useLabResults(source);
+  const { data, error, errorStatus, reload } = useLabResults(source);
   const fetchedAt = useLabStore((s) => s.fetchedAt);
   const shipState = useSceneStore((s) => s.ship);
 
@@ -77,8 +83,8 @@ export function LabScreen() {
     setRefresh({ busy: true, msg: null, retryAt: null });
     try {
       const r = await refreshResults(source);
-      if (!r.data.ok) {
-        const retryAt = r.data.retryAfterS ? Date.now() + r.data.retryAfterS * 1000 : null;
+      if (!r.ok) {
+        const retryAt = r.retryAfterS ? Date.now() + r.retryAfterS * 1000 : null;
         setNow(Date.now());
         setRefresh({ busy: false, msg: 'Flagsmith allows a refresh every 5 minutes.', retryAt });
         return;
@@ -89,7 +95,7 @@ export function LabScreen() {
         await new Promise((res) => setTimeout(res, i === 0 ? 2000 : 8000));
         await reload();
         const after = useLabStore.getState().results[source]?.results?.asOf ?? null;
-        if (after !== before || r.stub) {
+        if (after !== before) {
           setRefresh({ busy: false, msg: 'Updated.', retryAt: null });
           return;
         }
@@ -107,7 +113,6 @@ export function LabScreen() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [shipError, setShipError] = useState<string | null>(null);
   const [shipCall, setShipCall] = useState<ShipResult | null>(null);
-  const [shipStub, setShipStub] = useState(false);
   const pass = useRef<HTMLInputElement>(null);
 
   const onUnlock = async (e: FormEvent) => {
@@ -118,8 +123,8 @@ export function LabScreen() {
     setPassError(null);
     try {
       const r = await operatorLogin(code);
-      if (r.data.ok) setOperator(true);
-      else setPassError(r.data.status === 429 ? 'Too many tries. Wait 10 minutes.' : 'That passcode didn’t work.');
+      if (r.ok) setOperator(true);
+      else setPassError(PASS_ERRORS[r.status] ?? 'That passcode didn’t work.');
     } catch {
       setPassError('The lab didn’t answer. Try again.');
     } finally {
@@ -141,9 +146,8 @@ export function LabScreen() {
     setShipError(null);
     try {
       const r = await ship(source, decision);
-      setShipCall(r.data);
-      setShipStub(r.stub);
-      if (r.data.ok) {
+      setShipCall(r);
+      if (r.ok) {
         const shipped: EndScreenVariant = decision === 'variant' ? 'near_miss' : 'scorecard';
         const cur = useSceneStore.getState().lab;
         if (cur) sceneActions.setLab({ ...cur, shipped });
@@ -153,9 +157,9 @@ export function LabScreen() {
         void reload();
       } else {
         sceneActions.setShip('error');
-        if (r.data.error?.code === 'NOT_OPERATOR') setOperator(false);
-        const next = r.data.error?.code === 'NOT_OPERATOR' ? 'Unlock with the passcode again.' : r.data.error?.code === 'ALREADY_COMPLETED' ? 'Reload to see the shipped state.' : 'Check the Proof drawer, then try again.';
-        setShipError(`${r.data.error?.message ?? 'Flagsmith refused the ship call.'} (status ${r.data.upstream.status}). ${next}`);
+        if (r.error?.code === 'NOT_OPERATOR') setOperator(false);
+        const next = r.error?.code === 'NOT_OPERATOR' ? 'Unlock with the passcode again.' : r.error?.code === 'ALREADY_COMPLETED' ? 'Reload to see the shipped state.' : 'Check the Proof drawer, then try again.';
+        setShipError(`${r.error?.message ?? 'Flagsmith refused the ship call.'} (status ${r.upstream.status}). ${next}`);
       }
     } catch {
       sceneActions.setShip('error');
@@ -194,7 +198,6 @@ export function LabScreen() {
             </Link>
           </nav>
           {source === 'sim' ? <p className="lab-sim-note">SIMULATED: scripted identities in Flagsmith’s simulation environment, not players.</p> : null}
-          {stub ? <p className="lab-stub-note">Fixture data: the lab API is not merged yet. These are saved real responses from the simulation environment.</p> : null}
 
           <h1 id="lab-title" className="lab-title">
             {data?.experiment?.name ?? 'End-screen near miss'}
@@ -298,7 +301,7 @@ export function LabScreen() {
             <button type="button" className="btn-fork lab-btn" onClick={onRefresh} disabled={refresh.busy || retryLeft > 0}>
               {refresh.busy ? 'Refreshing…' : retryLeft > 0 ? `Refresh in ${Math.floor(retryLeft / 60)}:${String(retryLeft % 60).padStart(2, '0')}` : 'Refresh results'}
             </button>
-            <ProofDrawer data={data} shipCall={shipCall} stub={stub || shipStub} />
+            <ProofDrawer data={data} shipCall={shipCall} />
           </div>
           <p className="lab-muted" role="status" aria-live="polite">
             {refresh.msg}
@@ -315,7 +318,6 @@ export function LabScreen() {
                   <p className="lab-shipped" data-testid="shipped-badge">
                     Shipped: {shipped}
                     {shippedAt ? ` at ${clock.format(new Date(shippedAt))}` : ''}
-                    {shipStub ? ' (stub: nothing was sent to Flagsmith)' : ''}
                   </p>
                 ) : operator ? (
                   <>

@@ -10,7 +10,6 @@ import { getResults } from './api';
 
 export interface LabResultsState {
   data: LabResults | null;
-  stub: boolean;
   loading: boolean;
   /** last failure, while `data` may still hold an older good result */
   error: string | null;
@@ -24,7 +23,6 @@ export function useLabResults(source: DataSource, opts: { enabled?: boolean; pol
   const data = useLabStore((s) => s.results[source] ?? null);
   const loading = useLabStore((s) => s.loading);
   const error = useLabStore((s) => s.error);
-  const [stub, setStub] = useState(false);
   const [errorStatus, setErrorStatus] = useState<number | null>(null);
   const seq = useRef(0);
 
@@ -34,17 +32,16 @@ export function useLabResults(source: DataSource, opts: { enabled?: boolean; pol
     try {
       const r = await getResults(source);
       if (my !== seq.current) return;
-      setStub(r.stub);
-      setErrorStatus(r.data.error ? r.data.upstream.status : null);
+      setErrorStatus(r.error ? r.upstream.status : null);
       useLabStore.setState((s) => {
         const prev = s.results[source];
         // an error response without results never replaces a good result we already show
-        const keepPrev = !!r.data.error && !r.data.results && !!prev?.results;
+        const keepPrev = !!r.error && !r.results && !!prev?.results;
         return {
-          results: keepPrev ? s.results : { ...s.results, [source]: r.data },
+          results: keepPrev ? s.results : { ...s.results, [source]: r },
           loading: false,
-          error: r.data.error ? r.data.error.message : null,
-          fetchedAt: keepPrev ? s.fetchedAt : r.data.fetchedAt,
+          error: r.error ? r.error.message : null,
+          fetchedAt: keepPrev ? s.fetchedAt : r.fetchedAt,
         };
       });
     } catch (e) {
@@ -80,5 +77,5 @@ export function useLabResults(source: DataSource, opts: { enabled?: boolean; pol
     };
   }, [enabled, pollMs, reload]);
 
-  return { data, stub, loading, error, errorStatus, reload };
+  return { data, loading, error, errorStatus, reload };
 }

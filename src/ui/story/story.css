@@ -18,15 +18,6 @@
   }
 }
 
-.st-stub-note {
-  font-size: var(--step-small);
-  color: var(--muted);
-  margin-top: 12px;
-}
-.on-field .st-stub-note {
-  color: var(--on-field-muted);
-}
-
 /* Nav: a plain bar; its ink follows the chapter under it. */
 .st-nav {
   position: fixed;
@@ -512,7 +503,6 @@
   margin-top: 20px;
   font-size: var(--step-small);
 }
-.st-sofar-meta .st-stub-note,
 .st-sofar-error {
   color: var(--ink);
   font-weight: 600;

@@ -14,7 +14,7 @@ const TABS: { id: Tab; label: string }[] = [
 
 const when = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' });
 
-export function ProofDrawer({ data, shipCall, stub }: { data: LabResults | null; shipCall: ShipResult | null; stub: boolean }) {
+export function ProofDrawer({ data, shipCall }: { data: LabResults | null; shipCall: ShipResult | null }) {
   const [tab, setTab] = useState<Tab>('results');
   const [copied, setCopied] = useState(false);
 
@@ -66,7 +66,6 @@ export function ProofDrawer({ data, shipCall, stub }: { data: LabResults | null;
           </div>
           <Dialog.Description id="proof-desc" className="lab-muted">
             The raw responses from Flagsmith’s API, as this page received them. Environment keys are redacted.
-            {stub ? ' Fixture data: these are saved real responses, the lab API is not merged yet.' : ''}
           </Dialog.Description>
           <div className="lab-tabs" role="tablist" aria-label="Proof sections">
             {TABS.map((t) => (

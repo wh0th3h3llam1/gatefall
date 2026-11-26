@@ -33,7 +33,7 @@ export function SoFar() {
     return () => io.disconnect();
   }, []);
 
-  const { data, stub, error } = useLabResults('real', { enabled: seen });
+  const { data, error } = useLabResults('real', { enabled: seen });
   useEffect(() => {
     if (data) sceneActions.setLab(toSceneLab(data));
   }, [data]);
@@ -70,7 +70,6 @@ export function SoFar() {
           Open the lab
         </Link>
         {error ? <span className="st-sofar-error"> Flagsmith didn’t answer. Showing the last result we have.</span> : null}
-        {stub ? <span className="st-stub-note"> Fixture data: the results API is not merged yet.</span> : null}
       </p>
     </section>
   );

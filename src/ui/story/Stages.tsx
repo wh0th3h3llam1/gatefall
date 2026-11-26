@@ -60,7 +60,7 @@ function Fragment({ stage, cfg }: { stage: number; cfg: PublicConfig | null }) {
 
 export function Stages() {
   const [stage, setStage] = useState(0);
-  const [cfg, setCfg] = useState<{ data: PublicConfig; stub: boolean } | null>(null);
+  const [cfg, setCfg] = useState<PublicConfig | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -111,8 +111,7 @@ export function Stages() {
       <div className="st-stages-right on-field">
         <div key={stage} className="st-frag st-swap" data-ui>
           <p className="st-frag-title">{s.name}</p>
-          <Fragment stage={stage} cfg={cfg?.data ?? null} />
-          {cfg?.stub ? <p className="st-stub-note">Config from the contract: /api/config is not merged yet.</p> : null}
+          <Fragment stage={stage} cfg={cfg} />
         </div>
       </div>
     </section>
