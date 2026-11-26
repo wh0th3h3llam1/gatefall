@@ -116,9 +116,13 @@ test.describe('/play gameplay and Flagsmith network proof', () => {
     await playRun(page, { timeoutMs: 30_000 });
     const playAgain = page.getByTestId(TID.playAgain);
     await expect(playAgain).toBeFocused();
-    // Hold Enter: one keydown plus repeats. Only the first may count.
+    // Hold Enter: Playwright sends repeat=true for a keydown of a key that is already down,
+    // exactly like OS auto-repeat. Only the first keydown may count.
     await page.keyboard.down('Enter');
-    await page.waitForTimeout(600);
+    for (let i = 0; i < 8; i++) {
+      await page.waitForTimeout(40);
+      await page.keyboard.down('Enter');
+    }
     await page.keyboard.up('Enter');
     await expect.poll(() => fs.count(EV_REPLAY), { timeout: FLUSH_WAIT }).toBe(1);
     await page.waitForTimeout(11_000);

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { TID } from '../support/app';
 import { qaEnv } from '../support/env';
-import { ALLOW_SHIP, ready, waiting } from '../support/features';
+import { ready, shipBlocked, waiting } from '../support/features';
 import { captureFrames, frameDiffs, shotDir, writeContactSheet } from '../support/frames';
 import { settle } from '../support/guards';
 
@@ -96,7 +96,8 @@ test('game run: marbles move and gates flip', async ({ page, browser }) => {
 
 test('ship: lever travels, towers seal', async ({ page, browser }) => {
   test.fixme(!ready('lab', 'api', 'scene'), waiting('lab', 'api', 'scene'));
-  test.skip(!ALLOW_SHIP, 'Completes the DEVELOPMENT experiment. Opt in with GF_QA_ALLOW_SHIP=1.');
+  const blocked = shipBlocked(qaEnv().shipTargetsDev);
+  test.fixme(blocked !== null, blocked ?? '');
   test.setTimeout(90_000);
   await page.goto('/lab?source=real');
   await settle(page, 1_500);

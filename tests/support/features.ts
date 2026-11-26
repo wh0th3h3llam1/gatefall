@@ -12,9 +12,9 @@ export type Feature =
   | 'scene'; // A: <Stage/> (data-testid="stage"), window.__gf.scene, poster fallback
 
 const MERGED: Record<Feature, boolean> = {
-  play: false,
-  flagsmith: false,
-  api: false,
+  play: true, // M1 merge e02a63a
+  flagsmith: true, // M1 merge e02a63a
+  api: true, // M1 merge e02a63a
   lab: false,
   story: false,
   scene: false,
@@ -51,3 +51,12 @@ export function waiting(...features: Feature[]): string {
 
 /** Operations that change shared Flagsmith state. Opt-in only, even in development. */
 export const ALLOW_SHIP = process.env.GF_QA_ALLOW_SHIP === '1';
+
+/** Why a completing Ship test may not run, or null when it may (dev experiment + opt-in). */
+export function shipBlocked(shipTargetsDev: boolean): string | null {
+  if (!shipTargetsDev)
+    return 'The QA server\'s "real" source is not provably FLAGSMITH_EXPERIMENT_ID_DEV on the dev key; Ship is never sent to sim or production.';
+  if (!ALLOW_SHIP)
+    return 'Completes the DEVELOPMENT experiment, which every agent uses. Opt in with GF_QA_ALLOW_SHIP=1, then recreate it.';
+  return null;
+}

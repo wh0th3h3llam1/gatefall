@@ -57,7 +57,8 @@ export default defineConfig({
       use: { ...desktopChrome, viewport: { width: 1440, height: 900 } },
     },
     // C's envelopes, plus the bundle secret scan. Browserless (request fixture).
-    { name: 'api', testMatch: /api[\\/].*\.spec\.ts$/ },
+    // State-changing routes reject a missing Origin (src/server/http.ts isSameOrigin), as browsers send one.
+    { name: 'api', testMatch: /api[\\/].*\.spec\.ts$/, use: { extraHTTPHeaders: { origin: QA_BASE_URL } } },
     // T5: axe on every route
     {
       name: 'a11y',

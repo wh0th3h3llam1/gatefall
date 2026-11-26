@@ -54,6 +54,8 @@ export interface QaEnv {
   secrets: { name: string; value: string }[];
   /** The development env key (public by design). Used to assert every Flagsmith call targets dev. */
   devEnvKey: string | null;
+  /** True only when the server's "real" source is the dev key AND FLAGSMITH_EXPERIMENT_ID_DEV. */
+  shipTargetsDev: boolean;
 }
 
 let cached: QaEnv | null = null;
@@ -78,9 +80,13 @@ export function qaEnv(): QaEnv {
     serverEnv.NEXT_PUBLIC_FLAGSMITH_ENV_KEY = '';
   }
 
+  // The QA server always gets its own operator values (64-char cookie secret ≥ 32 as operator.ts needs).
+  // Seed: the operator values if set, else the admin key, so the result is secret and stable across
+  // runs (a reused server keeps working) but never equals the presenter's passcode.
   let operatorPasscode: string | null = null;
-  if (vars.OPERATOR_COOKIE_SECRET || vars.OPERATOR_PASSCODE) {
-    const seed = `${vars.OPERATOR_COOKIE_SECRET ?? ''}|${vars.OPERATOR_PASSCODE ?? ''}`;
+  const opSeed = vars.OPERATOR_COOKIE_SECRET || vars.OPERATOR_PASSCODE || vars.FLAGSMITH_ADMIN_API_KEY || '';
+  if (opSeed) {
+    const seed = `${vars.OPERATOR_COOKIE_SECRET ?? ''}|${vars.OPERATOR_PASSCODE ?? ''}|${vars.OPERATOR_COOKIE_SECRET || vars.OPERATOR_PASSCODE ? '' : opSeed}`;
     operatorPasscode = `qa-${derive(seed, 'passcode').slice(0, 20)}`;
     serverEnv.OPERATOR_PASSCODE = operatorPasscode;
     serverEnv.OPERATOR_COOKIE_SECRET = derive(seed, 'cookie');
@@ -110,7 +116,23 @@ export function qaEnv(): QaEnv {
     }
   }
 
-  cached = { sourceFile: file, serverEnv, hasDevKey: Boolean(dev), operatorPasscode, secrets, devEnvKey: dev || null };
+  const devExp = vars.FLAGSMITH_EXPERIMENT_ID_DEV || '';
+  const shipTargetsDev =
+    Boolean(dev && devExp) &&
+    serverEnv.FLAGSMITH_ENV_KEY_REAL === dev &&
+    serverEnv.FLAGSMITH_EXPERIMENT_ID_REAL === devExp &&
+    devExp !== vars.FLAGSMITH_EXPERIMENT_ID_SIM &&
+    devExp !== (realKey ? vars.FLAGSMITH_EXPERIMENT_ID_REAL : '\u0000');
+
+  cached = {
+    sourceFile: file,
+    serverEnv,
+    hasDevKey: Boolean(dev),
+    operatorPasscode,
+    secrets,
+    devEnvKey: dev || null,
+    shipTargetsDev,
+  };
   return cached;
 }
 

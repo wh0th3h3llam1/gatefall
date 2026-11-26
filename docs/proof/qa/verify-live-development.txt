@@ -1,0 +1,14 @@
+verify-live --env development  (2026-11-26T17:19:51.083Z)
+
+result  step                                            ms    detail                                                                        
+------  ----------------------------------------------  ----  ------------------------------------------------------------------------------
+ok      admin: key belongs to env                       1008  development (id 120742)                                                       
+ok      admin: warehouse connection                     763   connection 12731, total_events_received 119                                   
+ok      client: ensureIdentified (identify)             255   gf_617da3a3-8856-4d80-a8f7-9fd08be0b11f → near_miss                           
+ok      client: recordExposure (getExperimentFlag)      0     enrolled in experiment 698                                                    
+ok      client: track + flushEvents                     834   $flag_exposure + 3 events (run_started, run_finished, replay) flushed         
+ok      dev: ?as= demo identities bucket as documented  165   demo_control=qa_probe_dev_1→scorecard, demo_near_miss=qa_probe_dev_0→near_miss
+ok      warehouse: events received                      6113  total_events_received 119 → 123 (+4 expected)                                 
+ok      warehouse: event names listed                   1227  run_finished, run_started, replay, $flag_exposure                             
+
+PASS  (10.4 s)
