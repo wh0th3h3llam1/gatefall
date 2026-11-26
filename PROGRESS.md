@@ -29,7 +29,7 @@
 | Lead | main | scaffold committed | Wed 21:45: `next build`, `tsc`, `eslint` clean; `/`, `/play`, `/lab` render in the browser with 0 console errors | worktrees in `D:/Code/Hackathons/gatefall-wt/*` (no node_modules yet) |
 | A 3D/UI | agent/a-3d | not started | — | |
 | B Frontend | agent/b-front | not started | — | |
-| C Backend | agent/c-api | not started | — | |
+| C Backend | agent/c-api | T1–T4 done (T5 not started) | Wed 22:10 PT: every route curl-verified on dev :3302 (see `docs/proof/api/README.md`). `tsc`, `eslint` and `next build` are clean. `grep -r "Api-Key" .next/static` is empty, and no env/admin key value appears in `.next/static` or the proof files | **⚠ Ship was tested on DEVELOPMENT experiment 543, which is now COMPLETED (rollout variant 37020). Recreate and start a dev experiment if /play dev testing needs one.** Sim 544 and prod 545 were not touched (only a results refresh on sim). Results use the fetch Data Cache (60 s, tag `results-<source>`, only 200s are stored). Refresh and Ship call `revalidateTag(tag,{expire:0})`. Flagsmith admin calls go through `src/server/_flagsmithStub.ts` (real fetches, no mock data) until D's `admin.ts`/`mapResults.ts` merge. The swap point is `src/server/flagsmith.ts`, and the signatures are in the side-session note `c-api-signatures-for-D.md`. The operator rate limit is in-memory, per instance, and resets on a cold start. `/api/config` is prerendered at build, so `operatorEnabled` and `sources` follow the build-time env. |
 | D Flagsmith | agent/d-flagsmith | not started | — | critical path |
 | E QA/Demo | agent/e-qa | not started | — | starts at M1 |
 

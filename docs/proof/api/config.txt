@@ -1,0 +1,12 @@
+$ curl http://localhost:3302/api/config
+
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: public, max-age=60, s-maxage=300
+content-type: application/json
+Date: Thu, 26 Nov 2026 06:08:08 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"envLabel":"development","sources":["real","sim"],"operatorEnabled":true,"flag":{"name":"end_screen","control":"scorecard","variant":"near_miss"},"metrics":{"primary":"replay"},"hypothesis":"If the end screen replays the marble you lost by the smallest margin, more players start another run, because a near miss reads as 'almost' rather than 'failed'. We expect the share of players who replay at least once to rise."}

@@ -1,0 +1,13 @@
+$ curl -X POST -H Origin: http://localhost:3302 -H Content-Type: application/json -H X-Forwarded-For: 10.0.0.9 -d {"passcode":"***"} http://localhost:3302/api/lab/operator
+
+HTTP/1.1 429 Too Many Requests
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json
+retry-after: 600
+Date: Thu, 26 Nov 2026 06:08:36 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"ok":false}
