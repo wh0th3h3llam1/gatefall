@@ -14,7 +14,7 @@
 |---|---|---|
 | Plan docs | Wed 21:00 | ✅ done |
 | M0 Foundations | Wed 23:30 | 🟡 scaffold done and pushed to GitHub (public); Flagsmith setup pending |
-| M1 Playable + experiment started | Thu 10:00 | ⏳ |
+| M1 Playable + experiment started | Thu 10:00 | 🟡 main merged Thu 09:20 PT (D, C, B, E; A still working). Real Flagsmith client and admin wired in. Verified in the browser at 1440: a `/play` run as `demo_near_miss` (exposed=true, near-miss caption, calls to edge `flags/`, `identities/` and `events.api.flagsmith.com/v1/events`). Dev 698 results show the near_miss arm enrolled. Prod 545 is still a draft: it needs the Vercel prod deploy (Vercel account: user). |
 | Deploy + traffic wave 1 | Thu 12:00 | ⏳ |
 | M2 Story + Lab | Thu 22:00 | ⏳ |
 | M3 Ship | Fri 16:00 | ⏳ |
