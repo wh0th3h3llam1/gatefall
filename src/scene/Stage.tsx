@@ -74,7 +74,9 @@ function Attract() {
 // window.__gf.scene = { station, quality, drawCalls, drawCallsMax, … } in dev, or with `?perf` in any build
 // (read-only numbers for perf traces). The fade-in once the first frame is up.
 // ---------------------------------------------------------------------------------------------------
-type GfWindow = Window & { __gf?: Record<string, unknown>; __gfR3F?: unknown };
+// Lead (A+B merge): B's Providers owns window.__gf as a dev-only getter and merges __gfSceneStats into
+// __gf.scene. Without that getter (a `?perf` production build) Stage publishes { scene } itself.
+type GfWindow = Omit<Window, '__gf'> & { __gf?: unknown; __gfR3F?: unknown; __gfSceneStats?: Record<string, unknown>; __gfDrawCalls?: number };
 const perfReadout = () =>
   process.env.NODE_ENV === 'development' || new URLSearchParams(window.location.search).has('perf');
 function Telemetry({ onReady }: { onReady: () => void }) {
@@ -90,7 +92,7 @@ function Telemetry({ onReady }: { onReady: () => void }) {
   useEffect(() => {
     if (process.env.NODE_ENV !== 'development') return;
     // Dev-only QA hook: render frames synchronously (a hidden tab runs no rAF) and time them.
-    const w = window as GfWindow;
+    const w = window as unknown as GfWindow;
     w.__gfR3F = {
       advance: (ms: number) => get().advance(ms / 1000, true),
       camera: () => get().camera.position.toArray(),
@@ -129,9 +131,8 @@ function Telemetry({ onReady }: { onReady: () => void }) {
     maxCalls.current = Math.max(maxCalls.current, gl.info.render.calls);
     if (state.clock.elapsedTime - last.current < 0.5) return;
     last.current = state.clock.elapsedTime;
-    const w = window as GfWindow;
-    w.__gf = w.__gf ?? {};
-    w.__gf.scene = {
+    const w = window as unknown as GfWindow;
+    const stats = {
       station: rigState.station,
       quality: useSceneStore.getState().quality,
       drawCalls: gl.info.render.calls,
@@ -141,6 +142,9 @@ function Telemetry({ onReady }: { onReady: () => void }) {
       textures: gl.info.memory.textures,
       geometries: gl.info.memory.geometries,
     };
+    w.__gfSceneStats = stats;
+    w.__gfDrawCalls = stats.drawCalls;
+    if (!Object.getOwnPropertyDescriptor(window, '__gf')?.get) w.__gf = { scene: stats };
   });
   return null;
 }

@@ -9,7 +9,7 @@ import { flushOnHide, getDebugState, initFlagsmith } from './flagsmith';
 declare global {
   interface Window {
     __gf?: {
-      scene: { station: string; quality: string; drawCalls: number | null; mode: string; replay: unknown };
+      scene: Record<string, unknown> & { station: string; quality: string; drawCalls: number | null; mode: string; replay: unknown };
       flagsmith: ReturnType<typeof getDebugState>;
       game: { phase: string; score: number };
     };
@@ -31,6 +31,8 @@ export function Providers({ children }: { children: ReactNode }) {
           const game = useGameStore.getState();
           return {
             scene: {
+              // A's Stage readout (drawCallsMax, triangles, resetMax, …); B's fields below win.
+              ...((window as unknown as { __gfSceneStats?: Record<string, unknown> }).__gfSceneStats ?? {}),
               station: scene.station,
               quality: scene.quality,
               drawCalls: (window as unknown as { __gfDrawCalls?: number }).__gfDrawCalls ?? null,
