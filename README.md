@@ -36,7 +36,7 @@ Proof index: `docs/proof/flagsmith/README.md` *(fill at M4)*.
 Requires Node 22+ and a Flagsmith account with Experimentation and the managed warehouse enabled.
 
 ```powershell
-git clone <repo-url> gatefall
+git clone https://github.com/wh0th3h3llam1/gatefall.git
 ```
 ```powershell
 cd gatefall

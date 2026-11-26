@@ -7,13 +7,13 @@
 1. **User:** create the Flagsmith Cloud account and an Organisation API key yourself. Paste the keys into `.env.local` in `gatefall/` and in `gatefall-wt/d-flagsmith/` (agents never type credentials).
 2. **Agent D** (`gatefall-wt/d-flagsmith`): run `npm ci`, then start T1 (warehouse in 3 envs) plus T3 (warm events) **immediately**. This is risks R1/R2 and blocks the experiment start.
 3. Agents A, B, C (worktrees `a-3d`, `b-front`, `c-api`): run `npm ci`, then paste the prompt at the end of each agent file. E starts at M1.
-4. **Lead:** push a public GitHub repo (needs the user's OK; the rules require it to be public at submission).
+4. ✅ Public repo: https://github.com/wh0th3h3llam1/gatefall (`main` pushed Wed ~22:00 PT). Agents push their own `agent/*` branches; the Lead merges into `main` at merge points.
 
 ## Milestones
 | Milestone | Target (PT) | State |
 |---|---|---|
 | Plan docs | Wed 21:00 | ✅ done |
-| M0 Foundations | Wed 23:30 | 🟡 scaffold done (commit 267b3c5); Flagsmith setup and GitHub push pending |
+| M0 Foundations | Wed 23:30 | 🟡 scaffold done and pushed to GitHub (public); Flagsmith setup pending |
 | M1 Playable + experiment started | Thu 10:00 | ⏳ |
 | Deploy + traffic wave 1 | Thu 12:00 | ⏳ |
 | M2 Story + Lab | Thu 22:00 | ⏳ |
