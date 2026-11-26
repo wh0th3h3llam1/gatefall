@@ -41,7 +41,7 @@ export function Hero() {
       </div>
       <nav className="st-folders" aria-label="Chapters">
         {FOLDERS.map((f, i) => (
-          <a key={f.href} href={f.href} className="st-folder" style={{ ['--i' as string]: i, ['--tab-x' as string]: f.x }}>
+          <a key={f.href} href={f.href} aria-label={f.label} className="st-folder" style={{ ['--i' as string]: i, ['--tab-x' as string]: f.x }}>
             <span className="st-tab">{f.label}</span>
           </a>
         ))}

@@ -1,0 +1,764 @@
+/* "/" story page (UI_SPEC §2.1). Prefix st-. Plain global CSS: the Turbopack *.css rule strips
+   CSS Modules (see PROGRESS.md). */
+
+.st-main > section {
+  position: relative;
+  scroll-margin-top: 64px;
+}
+
+.st-swap {
+  animation: st-swap 200ms var(--ease-out) both;
+}
+@keyframes st-swap {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.st-stub-note {
+  font-size: var(--step-small);
+  color: var(--muted);
+  margin-top: 12px;
+}
+.on-field .st-stub-note {
+  color: var(--on-field-muted);
+}
+
+/* Nav: a plain bar; its ink follows the chapter under it. */
+.st-nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 32px;
+  height: 64px;
+  padding: 0 var(--gutter);
+  color: var(--on-field);
+  transition: color 300ms var(--ease-out);
+  pointer-events: none;
+}
+.st-nav > * {
+  pointer-events: auto;
+}
+.st-nav[data-ink='ground'],
+.st-nav[data-ink='accent'] {
+  color: var(--ink);
+}
+.st-nav-mark {
+  justify-self: start;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.st-nav-links {
+  display: flex;
+  gap: 28px;
+  font-weight: 600;
+  font-size: 16px;
+}
+.st-nav-links a {
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  transition: color var(--t-hover) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-nav-links a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+}
+.st-nav-play {
+  min-height: 44px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  font-size: 16px;
+}
+.st-nav :focus-visible {
+  outline-color: currentColor;
+}
+
+/* 1. Hero: bottle field, giant Fork, the machine band, the folder stack. */
+.st-hero {
+  min-height: max(100svh, 760px);
+  overflow: hidden;
+  background: var(--field-ink);
+  color: var(--on-field);
+}
+.st-fork {
+  position: absolute;
+  top: max(12vh, 84px);
+  right: -48vh;
+  height: 120vh;
+  width: 120vh;
+  color: var(--accent);
+  z-index: 0;
+}
+.st-hero-copy {
+  position: relative;
+  z-index: 2;
+  padding: 72px var(--gutter) 0;
+  text-align: center;
+}
+.st-hero-title {
+  font-size: var(--step-display);
+  line-height: 0.88;
+}
+.st-hero-sentence {
+  margin: 20px auto 0;
+  max-width: 46ch;
+  font-size: 20px;
+  line-height: 1.4;
+}
+.st-hero-machine {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 36%;
+  height: 27%;
+}
+.st-hero-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.st-folders {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: 66%;
+  bottom: 0;
+}
+.st-folder {
+  --band: #173826;
+  position: absolute;
+  left: 7vw;
+  width: 86vw;
+  top: calc(var(--i) * 36px + 36px);
+  bottom: 0;
+  background: var(--band);
+  color: var(--on-field);
+  text-decoration: none;
+}
+.st-folder:nth-child(2) {
+  --band: #1f4733;
+}
+.st-folder:nth-child(3) {
+  --band: #285440;
+}
+.st-folder:nth-child(4) {
+  --band: var(--mid);
+}
+.st-folder--front {
+  --band: var(--accent);
+  color: var(--accent-ink);
+  bottom: -40px;
+}
+.st-tab {
+  position: absolute;
+  bottom: 100%;
+  left: var(--tab-x);
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 28px;
+  background: var(--band);
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+  text-decoration: none;
+  color: inherit;
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
+}
+.st-folder:focus-visible {
+  outline-color: var(--accent);
+  outline-offset: -4px;
+}
+.st-tab:focus-visible {
+  outline-offset: -4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-folder:not(.st-folder--front):hover {
+    --band: #3a6d55;
+  }
+}
+.st-play-btn {
+  position: absolute;
+  left: 32px;
+  top: 32px;
+}
+
+/* 2. How it works: clause left on ground, real config fragment right over the field. */
+.st-stages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 88svh;
+}
+.st-stages-left {
+  background: var(--ground);
+  padding: 120px var(--gutter) 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+}
+.st-clause {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(40px, 4.6vw, 76px);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  max-width: 13ch;
+  text-wrap: balance;
+}
+.st-range {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px 20px;
+  max-width: 560px;
+}
+.st-range-label {
+  font-weight: 600;
+}
+.st-range-out {
+  grid-column: 1 / -1;
+  font-size: var(--step-small);
+  color: var(--muted);
+}
+.st-range input[type='range'] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.st-range input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--ink);
+}
+.st-range input[type='range']::-moz-range-track {
+  height: 4px;
+  background: var(--ink);
+}
+.st-range input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 32px;
+  height: 32px;
+  margin-top: -14px;
+  border: 0;
+  background: var(--accent);
+  clip-path: var(--fork-clip);
+  --notch: 8px;
+}
+.st-range input[type='range']::-moz-range-thumb {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 0;
+  background: var(--accent);
+  clip-path: var(--fork-clip);
+  --notch: 8px;
+}
+.st-range input[type='range']:focus-visible {
+  outline-offset: 4px;
+}
+
+.st-stages-right {
+  background: var(--field-ink);
+  display: grid;
+  place-items: center;
+  padding: 96px var(--gutter) 56px;
+}
+.st-frag {
+  width: min(440px, 100%);
+  padding: 24px 28px 28px;
+  background: var(--ground);
+  color: var(--ink);
+  border: 1px solid #dcdcdc;
+  clip-path: var(--corner-cut);
+}
+.st-frag-title {
+  font-weight: 600;
+  font-size: var(--step-small);
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.st-frag-list {
+  margin: 0;
+}
+.st-frag-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid #e4e4e4;
+}
+.st-frag-list > div:first-child {
+  border-top: 0;
+}
+.st-frag-list dt {
+  color: var(--muted);
+}
+.st-frag-list dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+.st-frag code,
+.st-frag-pre {
+  font-family: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  font-size: 0.88em;
+}
+.st-frag-pre {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+
+/* 3. The test: list bottom-left, the disc and the live end-screen card on the right. */
+.st-test {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-areas: 'list stage';
+  align-items: end;
+  gap: 32px;
+  min-height: 100svh;
+  padding: 120px var(--gutter) 72px;
+  background: var(--ground);
+  overflow: hidden;
+}
+.st-disc,
+.st-test-card {
+  grid-area: stage;
+  align-self: center;
+  justify-self: center;
+}
+.st-disc {
+  width: min(64vh, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--surface);
+  transition: background-color 300ms var(--ease-out);
+}
+.st-disc[data-variant='near_miss'] {
+  background: var(--accent);
+}
+.st-test-card {
+  position: relative;
+  z-index: 1;
+  width: min(440px, 100%);
+}
+.st-example-note {
+  margin-top: 8px;
+  font-size: var(--step-small);
+  color: var(--muted);
+}
+.st-test-fact {
+  grid-area: stage;
+  align-self: end;
+  justify-self: end;
+  max-width: 22ch;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: right;
+}
+.st-test-list {
+  grid-area: list;
+}
+.st-radios {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.st-legend {
+  padding: 0;
+  margin-bottom: 8px;
+}
+.st-test-heading,
+.st-radio {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(28px, 2.9vw, 44px);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.st-test-heading {
+  color: var(--muted);
+}
+.st-radio {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 300ms var(--ease-out);
+}
+.st-radio[data-checked='true'] {
+  color: var(--ink);
+}
+.st-radio input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+}
+.st-radio input:checked {
+  background: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--ground);
+}
+.st-radio input:focus-visible {
+  outline-offset: 4px;
+}
+.st-hypothesis {
+  margin-top: 28px;
+  max-width: 42ch;
+  font-size: 20px;
+  line-height: 1.45;
+}
+
+/* 4. So far: the yellow chapter, stepped figure tiles. */
+.st-sofar {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto auto;
+  column-gap: 16px;
+  padding: 120px var(--gutter) 64px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.st-tile {
+  grid-row: 1;
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 28px;
+  clip-path: var(--corner-cut);
+}
+.st-tile--1 {
+  grid-column: 1 / 7;
+  height: 70vh;
+  min-height: 420px;
+  background: var(--ink);
+  color: var(--on-field);
+}
+.st-tile--2 {
+  grid-column: 7 / 10;
+  height: calc(70vh - 14vh);
+  min-height: 330px;
+  background: var(--ground);
+  color: var(--ink);
+}
+.st-tile--3 {
+  grid-column: 10 / 13;
+  height: calc(70vh - 26vh);
+  min-height: 260px;
+  background: var(--mid);
+  color: var(--on-field);
+}
+.st-sofar-title {
+  grid-row: 1;
+  grid-column: 7 / 13;
+  align-self: start;
+  font-size: var(--step-head);
+  padding-top: 8px;
+}
+.st-figure {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(56px, 6vw, 112px);
+  line-height: 0.88;
+  letter-spacing: -0.04em;
+}
+.st-tile--1 .st-figure {
+  font-size: clamp(88px, 11vw, 200px);
+}
+.st-figure.st-figure--word {
+  font-size: clamp(32px, 3.2vw, 56px);
+  line-height: 1;
+}
+.st-tile-caption {
+  font-weight: 600;
+}
+.st-sofar-meta {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  margin-top: 20px;
+  font-size: var(--step-small);
+}
+.st-sofar-meta .st-stub-note,
+.st-sofar-error {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* 5. The machine room: a sticky two-screen scene with held text panels. */
+.st-room {
+  height: 300vh;
+  background: var(--field-ink);
+  color: var(--on-field);
+}
+.st-room-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 64px var(--gutter);
+  z-index: 1;
+}
+.st-room-panel {
+  width: min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+.st-room-text {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(36px, 4vw, 64px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.st-room-counts {
+  font-size: var(--step-small);
+  color: var(--on-field-muted);
+}
+.st-room-markers {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+.st-room-marker {
+  flex: 1;
+}
+
+/* 6. Play as …: a sentence with a blank. */
+.st-cta {
+  padding: 160px var(--gutter) 120px;
+  background: var(--ground);
+}
+.st-cta-line {
+  font-size: clamp(44px, 6.4vw, 104px);
+  line-height: 1.02;
+}
+.st-cta-line label {
+  cursor: text;
+}
+.st-cta-input {
+  width: 6.2em;
+  height: 1em;
+  padding: 0 0.15em;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  letter-spacing: inherit;
+  vertical-align: baseline;
+  clip-path: var(--corner-cut);
+  --notch: 0.18em;
+}
+.st-cta-input::placeholder {
+  color: var(--muted);
+}
+.st-cta-input:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}
+.st-cta-submit {
+  padding: 0 0.12em;
+  border: 0;
+  border-radius: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition:
+    transform var(--t-press) var(--ease-out),
+    background-color var(--t-hover) var(--ease-out);
+}
+.st-cta-submit:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-cta-submit:hover {
+    background: #fff04d;
+  }
+}
+.st-cta-note {
+  margin-top: 16px;
+  font-size: 16px;
+  color: var(--muted);
+}
+
+/* 7. Footer: the mark built large. */
+.st-footer {
+  padding: 96px var(--gutter) 32px;
+  background: var(--field-ink);
+  color: var(--on-field);
+}
+.st-mark {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 34svh;
+  min-height: 200px;
+}
+.st-mark-block {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--on-field);
+  color: var(--field-ink);
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(40px, 9vw, 168px);
+  line-height: 0.78;
+}
+.st-foot-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: 16px 96px;
+  margin-top: 56px;
+}
+.st-foot-links ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.st-foot-links a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 600;
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-foot-links a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+}
+.st-credit {
+  margin-top: 32px;
+  font-size: var(--step-small);
+  color: var(--on-field-muted);
+}
+.st-foot-last {
+  margin-top: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--step-small);
+}
+
+/* Tablet and phone */
+@media (max-width: 899px) {
+  .st-nav-links {
+    display: none;
+  }
+  .st-stages {
+    grid-template-columns: 1fr;
+  }
+  .st-stages-left {
+    padding-top: 96px;
+  }
+  .st-test {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'stage' 'list';
+    padding-top: 96px;
+  }
+  .st-disc {
+    width: min(92vw, 520px);
+  }
+  .st-test-fact {
+    align-self: end;
+    justify-self: start;
+    text-align: left;
+    position: relative;
+    z-index: 2;
+    display: none;
+  }
+  .st-sofar {
+    grid-template-columns: 1fr;
+    row-gap: 16px;
+  }
+  .st-sofar-title {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .st-tile {
+    grid-row: auto;
+    grid-column: 1 !important;
+    height: auto !important;
+    min-height: 200px;
+  }
+  .st-sofar-meta {
+    grid-row: auto;
+  }
+  .st-room {
+    height: 240vh;
+  }
+}
+
+@media (max-width: 640px) {
+  .st-hero-machine {
+    top: 40%;
+    height: 24%;
+  }
+  .st-folder {
+    left: 4vw;
+    width: 92vw;
+    top: calc(var(--i) * 24px + 24px);
+  }
+  .st-folder:not(.st-folder--front) .st-tab {
+    display: none;
+  }
+  .st-nav-play {
+    display: none;
+  }
+  .st-foot-links {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .st-cta-line {
+    font-size: 34px;
+  }
+  .st-cta-input {
+    width: 5.2em;
+  }
+}

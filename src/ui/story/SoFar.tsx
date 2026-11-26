@@ -11,6 +11,12 @@ import { useLabResults } from '../useLabResults';
 
 const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
 
+/** A figure; a word ("collecting") is set smaller so it fits the narrow tiles. */
+function Figure({ value }: { value: string }) {
+  const word = /[a-z]/i.test(value);
+  return <p className={`st-figure tnum${word ? ' st-figure--word' : ''}`}>{value}</p>;
+}
+
 export function SoFar() {
   const ref = useRef<HTMLElement>(null);
   const [seen, setSeen] = useState(false);
@@ -43,18 +49,18 @@ export function SoFar() {
   return (
     <section ref={ref} id="so-far" className="st-sofar" data-ink="accent" aria-labelledby="sofar-title">
       <div className="st-tile st-tile--1">
-        <p className="st-figure tnum">{data ? fmtInt(n.control + n.near_miss) : '—'}</p>
+        <Figure value={data ? fmtInt(n.control + n.near_miss) : '—'} />
         <p className="st-tile-caption">players in the test</p>
       </div>
       <h2 id="sofar-title" className="st-sofar-title">
         so far
       </h2>
       <div className="st-tile st-tile--2">
-        <p className="st-figure tnum">{data ? rate('control') : '—'}</p>
+        <Figure value={data ? rate('control') : '—'} />
         <p className="st-tile-caption">replayed after a scorecard</p>
       </div>
       <div className="st-tile st-tile--3">
-        <p className="st-figure tnum">{data ? rate('near_miss') : '—'}</p>
+        <Figure value={data ? rate('near_miss') : '—'} />
         <p className="st-tile-caption">replayed after a near miss</p>
       </div>
       <p className="st-sofar-meta">
