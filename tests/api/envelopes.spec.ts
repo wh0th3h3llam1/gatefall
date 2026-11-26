@@ -82,10 +82,12 @@ test('GET /api/lab/results is cached ~60 s per source (same fetchedAt on a quick
 });
 
 test('POST /api/lab/refresh twice → second maps to RATE_LIMIT with retryAfterS', async ({ request }) => {
-  const first = RefreshResultSchema.parse(await json(await request.post('/api/lab/refresh?source=sim')));
+  // source=real is the DEVELOPMENT experiment on the QA server, so the sim refresh budget used in
+  // rehearsals is never spent by tests.
+  const first = RefreshResultSchema.parse(await json(await request.post('/api/lab/refresh?source=real')));
   // Flagsmith returns 202 for an accepted refresh. If a refresh ran < 5 min ago, the first is already limited.
   if (first.ok) expect(first.upstreamStatus).toBe(202);
-  const second = RefreshResultSchema.parse(await json(await request.post('/api/lab/refresh?source=sim')));
+  const second = RefreshResultSchema.parse(await json(await request.post('/api/lab/refresh?source=real')));
   expect(second.ok).toBe(false);
   expect(second.retryAfterS).toBeGreaterThan(0);
   expect(second.retryAfterS).toBeLessThanOrEqual(300);

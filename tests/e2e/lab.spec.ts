@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { TID } from '../support/app';
 import { qaEnv } from '../support/env';
-import { ALLOW_SHIP, ready, waiting } from '../support/features';
+import { ready, shipBlocked, waiting } from '../support/features';
 import { attachGuards, settle } from '../support/guards';
 
 test.describe.configure({ mode: 'serial' });
@@ -61,7 +61,7 @@ test('?source=sim: table numbers equal the raw JSON in the Proof drawer', async 
 });
 
 test('Refresh: a second click shows the countdown (RATE_LIMIT path)', async ({ page }) => {
-  await page.goto('/lab?source=sim');
+  await page.goto('/lab?source=real'); // the dev experiment on the QA server
   await settle(page);
   const refresh = page.getByRole('button', { name: /refresh results/i });
   await refresh.click();
@@ -76,7 +76,7 @@ test('Refresh: a second click shows the countdown (RATE_LIMIT path)', async ({ p
 
 test.describe('operator flow (development env)', () => {
   test.beforeEach(() => {
-    test.skip(!qaEnv().operatorPasscode, 'No OPERATOR_* values in .env.local to derive a test passcode.');
+    test.skip(!qaEnv().operatorPasscode, 'No OPERATOR_* or admin key in .env.local to derive a test passcode.');
   });
 
   async function unlock(page: Page, passcode: string) {
@@ -131,10 +131,8 @@ test.describe('operator flow (development env)', () => {
   }
 
   test('ship → shipped state + Proof "Ship call" 200; a second ship gives 409', async ({ page }) => {
-    test.skip(
-      !ALLOW_SHIP,
-      'Completes the DEVELOPMENT experiment, which other agents use. Opt in with GF_QA_ALLOW_SHIP=1 and recreate it after.',
-    );
+    const blocked = shipBlocked(qaEnv().shipTargetsDev);
+    test.fixme(blocked !== null, blocked ?? "");
     await page.goto('/lab?source=real');
     await settle(page);
     await unlock(page, qaEnv().operatorPasscode as string);

@@ -3,16 +3,29 @@
 import { expect, test } from '@playwright/test';
 import { ShipResultSchema } from '../../src/contracts/api';
 import { findSecrets, qaEnv } from '../support/env';
-import { ALLOW_SHIP, ready, waiting } from '../support/features';
+import { ready, shipBlocked, waiting } from '../support/features';
 
+// Every /api/lab/ship call below is rejected by the route before any upstream call (cookie, origin,
+// body checks run first: app/api/lab/ship/route.ts), except the opt-in completing test.
 test.describe.configure({ mode: 'serial' });
 
 test.beforeEach(() => {
   test.fixme(!ready('api'), waiting('api'));
-  test.skip(!qaEnv().operatorPasscode, 'No OPERATOR_* values in .env.local to derive a test passcode.');
+  test.skip(!qaEnv().operatorPasscode, 'No OPERATOR_* or admin key in .env.local to derive a test passcode.');
 });
 
 let opCookie: string | null = null;
+
+test('state-changing routes reject a cross-origin POST with 403', async ({ request }) => {
+  const evil = { origin: 'https://evil.example' };
+  const op = await request.post('/api/lab/operator', { data: { passcode: 'x' }, headers: evil });
+  expect(op.status(), 'operator').toBe(403);
+  const ref = await request.post('/api/lab/refresh?source=real', { headers: evil });
+  expect(ref.status(), 'refresh').toBe(403);
+  const ship = await request.post('/api/lab/ship?source=real', { data: { decision: 'variant', confirm: 'SHIP' }, headers: evil });
+  expect(ship.status(), 'ship').toBe(403);
+  expect(ShipResultSchema.parse(await ship.json()).ok).toBe(false);
+});
 
 test('POST /api/lab/ship without the gf_op cookie → 401 NOT_OPERATOR', async ({ request }) => {
   const res = await request.post('/api/lab/ship?source=real', {
@@ -58,10 +71,9 @@ test('POST /api/lab/ship with the cookie but confirm !== "SHIP" → rejected, no
 });
 
 test('Ship with the cookie (development experiment) → 200, then repeat → 409 ALREADY_COMPLETED', async ({ request }) => {
-  test.skip(
-    !ALLOW_SHIP,
-    'Completes the DEVELOPMENT experiment, which other agents use. Opt in with GF_QA_ALLOW_SHIP=1 and recreate it after.',
-  );
+  // Only ever against FLAGSMITH_EXPERIMENT_ID_DEV (the QA server maps "real" to it), and only on opt-in.
+  const blocked = shipBlocked(qaEnv().shipTargetsDev);
+  test.fixme(blocked !== null, blocked ?? '');
   test.skip(!opCookie, 'needs the cookie from the previous test');
   const res = await request.post('/api/lab/ship?source=real', {
     data: { decision: 'variant', confirm: 'SHIP' },
