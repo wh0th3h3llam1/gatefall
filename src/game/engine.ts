@@ -16,7 +16,7 @@ import {
   type NearMiss,
   type RunResult,
 } from '../contracts/types';
-import { PATHS, pointAt, type SegmentId } from './layout';
+import { TRACK_PATHS as PATHS, pointAt, type TrackId as SegmentId } from './layout';
 import { computeNearMiss } from './nearMiss';
 import { mixSeed, mulberry32 } from './prng';
 import { WRONG_FLASH_S, neededState, pointsFor, routedBin } from './scoring';
@@ -24,7 +24,7 @@ import { WRONG_FLASH_S, neededState, pointsFor, routedBin } from './scoring';
 export const STEP = 1 / 120;
 export const COUNTDOWN_STEP_S = 0.45;
 export const COUNTDOWN_S = COUNTDOWN_STEP_S * 3;
-export const BASE_SPEED = 0.85; // m/s along the track
+export const BASE_SPEED = 1.1; // m/s along the track (layout tracks total ~4 m to the far bin)
 export const GATE_ANIM_S = 0.09;
 const MAX_STEPS_PER_TICK = 2400;
 const BINS: readonly BinId[] = ['yellow', 'white', 'red'];
@@ -144,8 +144,8 @@ class Sim {
           this.hooks.onAutoFlip?.('A', to, this.t);
         }
       }
-    } else if (m.seg === 'aRight' && !m.doneB) {
-      const ttb = (PATHS.aRight.length - m.s) / m.v;
+    } else if (m.seg === 'A_right' && !m.doneB) {
+      const ttb = (PATHS.A_right.length - m.s) / m.v;
       const need = neededState(m.rec.color, 'B');
       if (ttb <= m.leadB && need) {
         m.doneB = true;
@@ -228,17 +228,17 @@ class Sim {
       case 'chute': {
         const state = this.gates.A;
         if (record) rec.crossedA = { t: tt, state };
-        m.seg = state === 'left' ? 'aLeft' : 'aRight';
+        m.seg = state === 'left' ? 'A_left' : 'A_right';
         return false;
       }
-      case 'aRight': {
+      case 'A_right': {
         const state = this.gates.B;
         if (record) rec.crossedB = { t: tt, state };
-        m.seg = state === 'left' ? 'bLeft' : 'bRight';
+        m.seg = state === 'left' ? 'B_left' : 'B_right';
         return false;
       }
       default: {
-        const bin: BinId = m.seg === 'aLeft' ? 'yellow' : m.seg === 'bLeft' ? 'white' : 'red';
+        const bin: BinId = m.seg === 'A_left' ? 'yellow' : m.seg === 'B_left' ? 'white' : 'red';
         const correct = bin === rec.color;
         if (record) {
           rec.bin = bin;
@@ -617,6 +617,8 @@ export function createEngine(seed: number): Engine {
     },
 
     startAttract() {
+      // idempotent: the scene calls this on every scene-store change while attract is on
+      if (view === 'attract' && attract) return;
       live = null;
       rp = null;
       result = null;

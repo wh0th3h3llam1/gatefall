@@ -3,7 +3,7 @@
 // /play end to end (03_AGENT_FRONTEND.md T3).
 // idle → first Start: ensureIdentified → getEndScreen → trackRunStarted → countdown → running (45 s)
 // → ended: trackRunFinished, recordExposure() once per session (before the treatment renders),
-// near_miss arm only: sceneStore.replay + the replay. Play again: trackReplay() once → next run.
+// near_miss arm only: sceneStore.replay (A's ReplayScene plays it). Play again: trackReplay() once → next run.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { bus } from '../../contracts/events';
 import type { EndScreenVariant, GateId, RunResult } from '../../contracts/types';
@@ -27,7 +27,7 @@ import {
 import { Toast } from '../Toast';
 import { GateButton } from './GateButton';
 import { Hud } from './Hud';
-import { MachineView2D } from './MachineView2D';
+import { StageOrPoster } from '../../scene/StageOrPoster';
 import './play.css';
 
 export const IDENTIFY_FAILED_COPY = "Couldn't reach the experiment. You can still play; this run won't count.";
@@ -101,8 +101,8 @@ export function PlayScreen() {
       }
       const v = variantRef.current;
       if (v === 'near_miss' && r.nearMiss) {
+        // A's ReplayScene asks the engine for the replay (0.35×, twice, then hold)
         sceneActions.setReplay(r.nearMiss);
-        e.replay(r.nearMiss, 0.35);
       } else sceneActions.setReplay(null);
       sceneActions.setMode('endscreen');
       playAgainLock.current = false;
@@ -185,7 +185,7 @@ export function PlayScreen() {
     <main id="main" className={`pl-play on-field`} data-phase={phase} data-variant={variant}>
       <h1 className="sr-only">Play gatefall</h1>
       {engine ? (
-        <MachineView2D engine={engine} focus={showEnd ? 'right' : 'center'} className="pl-canvas" />
+        <StageOrPoster mode="play" className="pl-canvas" />
       ) : null}
       <Hud />
 

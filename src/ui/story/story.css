@@ -1,9 +1,26 @@
 /* "/" story page (UI_SPEC §2.1). Prefix st-. Plain global CSS: the Turbopack *.css rule strips
    CSS Modules (see PROGRESS.md). */
 
-.st-main > section {
+.st-main > section,
+.st-footer {
   position: relative;
+  z-index: 1;
   scroll-margin-top: 64px;
+}
+
+/* Layers, bottom to top: the field (-2), the hero's giant Fork (-1), A's canvas (0), the chapters (1+).
+   The hero, the right half of How it works and the machine room are transparent: the 3D shows through. */
+.st-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: var(--field-ink);
+}
+.st-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .st-swap {
@@ -37,8 +54,14 @@
   pointer-events: auto;
 }
 .st-nav[data-ink='ground'],
-.st-nav[data-ink='accent'] {
+.st-nav[data-ink='accent'],
+.st-nav[data-ink='split'] {
   color: var(--ink);
+}
+/* How it works: light ground on the left, the 3D field on the right where the links sit */
+.st-nav[data-ink='split'] .st-nav-links,
+.st-nav[data-ink='split'] .st-nav-links a {
+  color: var(--on-field);
 }
 .st-nav-mark {
   justify-self: start;
@@ -82,10 +105,11 @@
 }
 
 /* 1. Hero: bottle field, giant Fork, the machine band, the folder stack. */
-.st-hero {
+.st-main > .st-hero {
+  z-index: auto; /* no stacking context, so the Fork can sit behind the canvas */
   min-height: max(100svh, 760px);
-  overflow: hidden;
-  background: var(--field-ink);
+  overflow: clip;
+  background: transparent;
   color: var(--on-field);
 }
 .st-fork {
@@ -95,7 +119,7 @@
   height: 120vh;
   width: 120vh;
   color: var(--accent);
-  z-index: 0;
+  z-index: -1;
 }
 .st-hero-copy {
   position: relative;
@@ -112,19 +136,6 @@
   max-width: 46ch;
   font-size: 20px;
   line-height: 1.4;
-}
-.st-hero-machine {
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  right: 0;
-  top: 36%;
-  height: 27%;
-}
-.st-hero-canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
 }
 
 .st-folders {
@@ -273,7 +284,7 @@
 }
 
 .st-stages-right {
-  background: var(--field-ink);
+  background: transparent;
   display: grid;
   place-items: center;
   padding: 96px var(--gutter) 56px;
@@ -511,7 +522,7 @@
 /* 5. The machine room: a sticky two-screen scene with held text panels. */
 .st-room {
   height: 300vh;
-  background: var(--field-ink);
+  background: transparent;
   color: var(--on-field);
 }
 .st-room-sticky {
@@ -525,6 +536,9 @@
 }
 .st-room-panel {
   width: min(560px, 100%);
+  padding: 32px 32px 36px;
+  background: var(--field-ink);
+  clip-path: var(--corner-cut);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -726,10 +740,6 @@
 }
 
 @media (max-width: 640px) {
-  .st-hero-machine {
-    top: 40%;
-    height: 24%;
-  }
   .st-folder {
     left: 4vw;
     width: 92vw;

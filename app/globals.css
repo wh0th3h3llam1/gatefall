@@ -1,48 +1,15 @@
 @import "tailwindcss";
+@import "../src/styles/tokens.css";
+@import "../src/styles/theme.css";
+@import "../src/styles/motif.css";
+@import "../src/styles/motion.css";
 
-/*
-  Tokens. These mirror UI_SPEC §3, §4 and §7 until Agent A's src/styles/tokens.css, motion.css and
-  motif.css land; then they are imported above and this block is deleted.
-*/
+/* B's additions to A's tokens (src/styles/tokens.css holds the palette, type steps and motion). */
 :root {
-  --ground: #f7f7f7;
-  --surface: #ebebeb;
-  --ink: #0d2a1c;
-  --muted: #5f6b64;
-  --accent: #f6e016;
-  --accent-ink: #0d2a1c;
-  --field-ink: #0d2a1c;
-  --on-field: #f7f7f7;
   --on-field-muted: #b9c4bd;
-  --mid: #2f5d47;
-  --signal: #e5482d;
-  --brass: #b08d57;
-  --enamel: #f2f0ea;
-  --glass-tint: #dfe9e3;
-
-  --step-small: clamp(13px, 0.2vw + 12.2px, 14px);
-  --step-body: clamp(17px, 0.3vw + 15.8px, 19px);
-  --step-lead: clamp(20px, 0.6vw + 17.6px, 26px);
-  --step-head: clamp(32px, 3.4vw + 18px, 64px);
-  --step-display: clamp(96px, 10vw, 160px);
-
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
-  --ease-exit: cubic-bezier(0.55, 0.055, 0.675, 0.19);
-  --t-press: 140ms;
-  --t-hover: 180ms;
-  --t-ui: 240ms;
-  --t-reveal: 800ms;
-  --t-open: 1200ms;
-  --stagger-line: 90ms;
-  --stagger-item: 70ms;
-
   --gutter: clamp(16px, 2.2vw, 32px);
-  --notch: 12px;
   --fork-clip: polygon(0 0, 100% 0, calc(100% - var(--notch)) 50%, 100% 100%, 0 100%);
   --corner-cut: polygon(0 0, calc(100% - var(--notch)) 0, 100% var(--notch), 100% 100%, 0 100%);
-
   color-scheme: light;
 }
 

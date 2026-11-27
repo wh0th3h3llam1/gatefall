@@ -1,18 +1,17 @@
 'use client';
 
 // The machine room: a sticky two-screen scene. Four held screens of text; the camera goes
-// gate → towers → lever (sceneStore.station) as each one is held.
+// towers → lever as the section scrolls (A's useScrollStory, data-station / data-station-to).
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import type { Station } from '../../contracts/types';
-import { sceneActions, useSceneStore } from '../../state/sceneStore';
+import { useSceneStore } from '../../state/sceneStore';
 import { fmtInt } from '../lab/meaning';
 
-const SCREENS: { text: string; station: Station }[] = [
-  { text: 'every marble here is a real player.', station: 'towers' },
-  { text: 'yellow ones pressed play again.', station: 'towers' },
-  { text: 'the brass cams are the odds, drawn from Flagsmith’s numbers.', station: 'towers' },
-  { text: 'when one is clearly ahead, the lever ships it.', station: 'lever' },
+const SCREENS: { text: string }[] = [
+  { text: 'every marble here is a real player.' },
+  { text: 'yellow ones pressed play again.' },
+  { text: 'the brass cams are the odds, drawn from Flagsmith’s numbers.' },
+  { text: 'when one is clearly ahead, the lever ships it.' },
 ];
 
 export function MachineRoom() {
@@ -27,7 +26,6 @@ export function MachineRoom() {
           if (!e.isIntersecting) continue;
           const i = Number((e.target as HTMLElement).dataset.i);
           setActive(i);
-          sceneActions.setStation(SCREENS[i].station);
         }
       },
       { rootMargin: '-45% 0px -45% 0px' },
@@ -37,7 +35,7 @@ export function MachineRoom() {
   }, []);
 
   return (
-    <section id="machine-room" className="st-room on-field" data-ink="field" data-station="towers" aria-labelledby="room-title">
+    <section id="machine-room" className="st-room on-field" data-ink="field" data-story-section data-station="towers" data-station-to="lever" data-story-start="top top" data-story-end="bottom bottom" aria-labelledby="room-title">
       <h2 id="room-title" className="sr-only">
         The machine room
       </h2>

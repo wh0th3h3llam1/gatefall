@@ -38,6 +38,7 @@ export function Providers({ children }: { children: ReactNode }) {
               drawCalls: (window as unknown as { __gfDrawCalls?: number }).__gfDrawCalls ?? null,
               mode: scene.mode,
               replay: scene.replay,
+              storyProgress: scene.storyProgress,
             },
             flagsmith: getDebugState(),
             game: { phase: game.phase, score: game.engine ? game.engine.snapshot.score : 0 },

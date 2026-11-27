@@ -21,8 +21,8 @@ export function CtaSentence() {
     router.push('/play');
   };
   return (
-    <section className="st-cta" data-ink="ground" aria-labelledby="cta-title">
-      <form className="st-cta-form" onSubmit={onSubmit}>
+    <section className="st-cta" data-ink="ground" data-opaque="true" aria-labelledby="cta-title">
+      <form className="st-cta-form" onSubmit={onSubmit} data-reveal>
         <h2 id="cta-title" className="st-cta-line">
           <label htmlFor="handle">play as</label>{' '}
           <input

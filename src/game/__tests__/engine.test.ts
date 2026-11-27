@@ -188,3 +188,22 @@ test('attract mode runs without scoring and flips gates itself', () => {
   assert.ok(e.snapshot.count > 0);
   assert.equal(STEP, 1 / 120);
 });
+
+test('layout curves match three.js CatmullRomCurve3 (centripetal), so marbles ride the rails', async () => {
+  const { CatmullRomCurve3, Vector3 } = await import('three');
+  const { TRACKS, TRACK_PATHS, pointAt, TRACK_IDS } = await import('../layout');
+  const out = new Float32Array(3);
+  for (const id of TRACK_IDS) {
+    const c = new CatmullRomCurve3(TRACKS[id].map((p) => new Vector3(...p)), false, 'centripetal');
+    c.arcLengthDivisions = 400;
+    const len = c.getLength();
+    assert.ok(Math.abs(len - TRACK_PATHS[id].length) < 0.002, `${id} length ${len} vs ${TRACK_PATHS[id].length}`);
+    for (let k = 0; k <= 20; k++) {
+      const u = k / 20;
+      const want = c.getPointAt(u);
+      pointAt(TRACK_PATHS[id], u * TRACK_PATHS[id].length, out, 0);
+      const err = Math.hypot(want.x - out[0], want.y - out[1], want.z - out[2]);
+      assert.ok(err < 0.004, `${id} u=${u} off by ${err.toFixed(4)} m`);
+    }
+  }
+});

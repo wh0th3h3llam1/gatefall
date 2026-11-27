@@ -4,6 +4,7 @@
 // comes into view, then every 60 s while visible.
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { rollFigures } from '../../motion/reveal';
 import { sceneActions } from '../../state/sceneStore';
 import { armCounts, fmtInt, fmtPct0, primaryOf } from '../lab/meaning';
 import { toSceneLab } from '../lab/sceneLab';
@@ -14,7 +15,12 @@ const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-di
 /** A figure; a word ("collecting") is set smaller so it fits the narrow tiles. */
 function Figure({ value }: { value: string }) {
   const word = /[a-z]/i.test(value);
-  return <p className={`st-figure tnum${word ? ' st-figure--word' : ''}`}>{value}</p>;
+  // data-roll: A's rollFigures rolls the digits up once; the key remounts the node when the value changes
+  return (
+    <p key={value} className={`st-figure tnum${word ? ' st-figure--word' : ''}`} data-roll={word ? undefined : ''}>
+      {value}
+    </p>
+  );
 }
 
 export function SoFar() {
@@ -37,6 +43,9 @@ export function SoFar() {
   useEffect(() => {
     if (data) sceneActions.setLab(toSceneLab(data));
   }, [data]);
+  useEffect(() => {
+    if (data) return rollFigures(ref.current);
+  }, [data]);
 
   const m = primaryOf(data);
   const n = armCounts(data);
@@ -47,19 +56,19 @@ export function SoFar() {
   const asOf = data?.results?.asOf ?? data?.fetchedAt ?? null;
 
   return (
-    <section ref={ref} id="so-far" className="st-sofar" data-ink="accent" aria-labelledby="sofar-title">
-      <div className="st-tile st-tile--1">
+    <section ref={ref} id="so-far" className="st-sofar" data-ink="accent" data-opaque="true" data-story-section data-station="split" data-station-to="towers" aria-labelledby="sofar-title">
+      <div className="st-tile st-tile--1" data-reveal>
         <Figure value={data ? fmtInt(n.control + n.near_miss) : '—'} />
         <p className="st-tile-caption">players in the test</p>
       </div>
       <h2 id="sofar-title" className="st-sofar-title">
         so far
       </h2>
-      <div className="st-tile st-tile--2">
+      <div className="st-tile st-tile--2" data-reveal>
         <Figure value={data ? rate('control') : '—'} />
         <p className="st-tile-caption">replayed after a scorecard</p>
       </div>
-      <div className="st-tile st-tile--3">
+      <div className="st-tile st-tile--3" data-reveal>
         <Figure value={data ? rate('near_miss') : '—'} />
         <p className="st-tile-caption">replayed after a near miss</p>
       </div>
