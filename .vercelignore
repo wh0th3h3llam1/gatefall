@@ -1,0 +1,12 @@
+# Never upload local secrets or tooling to Vercel builds
+.env*
+!.env.example
+.vercel
+.claude
+.taste-skill
+.next
+node_modules
+test-results
+playwright-report
+*.har
+flagsmith.json
