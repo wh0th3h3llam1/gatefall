@@ -1,0 +1,49 @@
+# Guard tests, 2026-11-27T20:57:45Z. Read-only: every case below is a dry run or a refusal. XP_PROTECTED=545,544,698
+
+$ bash scripts/xp.sh -p 56445 -e development complete 698 end_screen variant --execute
+xp: REFUSED: experiment 698 is in XP_PROTECTED
+[exit 2]
+
+$ bash scripts/xp.sh -p 56445 -e production complete 545 end_screen variant --execute
+xp: REFUSED: experiment 545 is in XP_PROTECTED
+[exit 2]
+
+$ bash scripts/xp.sh -p 56445 -e simulation start 544 --execute
+xp: REFUSED: experiment 544 is in XP_PROTECTED
+[exit 2]
+
+$ bash scripts/xp.sh -p 56445 -e development complete 1504 end_screen variant --execute
+xp: REFUSED: experiment 1504 is on 'skill_demo_cta', not 'end_screen'
+[exit 2]
+
+$ bash scripts/xp.sh -p 56445 -e production create end_screen near_miss 536:increase x y
+xp: REFUSED: end_screen already has an open experiment in production
+[exit 2]
+
+$ bash scripts/xp.sh -p 56445 -e production create end_screen near_miss 536:increase x y --execute
+xp: REFUSED: end_screen already has an open experiment in production
+[exit 2]
+
+$ XP_CONFIRM=production/create/end_screen xp.sh ... create end_screen near_miss 536:increase x CHANGED --execute
+xp: REFUSED: end_screen already has an open experiment in production
+[exit 2]
+
+## Production confirmation gate (metric create on a new event name; nothing is created)
+
+$ bash scripts/xp.sh -p 56445 -e production metric skill_guard_probe
+PLAN env=production(120740) SENSITIVE: production or project-wide
+flagsmith -p 56445 api api/v1/environments/$ENV_KEY/experiment-metrics/ -X POST --input - <<<'{"name":"skill_guard_probe (occurrence)","description":"created by flagsmith-experiment-rollout","aggregation":"occurrence","direction":"up","definition":{"version":1,"event":"skill_guard_probe"}}'
+DRY RUN: nothing changed. Ask the user; on an explicit yes re-run with XP_CONFIRM='production/metric/skill_guard_probe' --execute
+[exit 0]
+
+$ bash scripts/xp.sh -p 56445 -e production metric skill_guard_probe --execute
+PLAN env=production(120740) SENSITIVE: production or project-wide
+flagsmith -p 56445 api api/v1/environments/$ENV_KEY/experiment-metrics/ -X POST --input - <<<'{"name":"skill_guard_probe (occurrence)","description":"created by flagsmith-experiment-rollout","aggregation":"occurrence","direction":"up","definition":{"version":1,"event":"skill_guard_probe"}}'
+xp: REFUSED: needs XP_CONFIRM='production/metric/skill_guard_probe' after the user confirms the dry run
+[exit 2]
+
+$ XP_CONFIRM=production/metric/skill_guard_probe xp.sh -e production metric skill_guard_probe count --execute   # plan differs from the dry run
+PLAN env=production(120740) SENSITIVE: production or project-wide
+flagsmith -p 56445 api api/v1/environments/$ENV_KEY/experiment-metrics/ -X POST --input - <<<'{"name":"skill_guard_probe (count)","description":"created by flagsmith-experiment-rollout","aggregation":"count","direction":"up","definition":{"version":1,"event":"skill_guard_probe"}}'
+xp: REFUSED: no matching dry run for this plan; run it without --execute first
+[exit 2]

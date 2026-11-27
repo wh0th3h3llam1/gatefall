@@ -1,0 +1,12 @@
+42	0	flagsmith -p 56445 env get development --jq <id,name,api_key>  (captured, not printed)
+6	0	flagsmith -p 56445 feature get skill_demo_cta --jq .id 
+2	0	flagsmith -p 56445 api api/v1/environments/***/experiments/ --jq \[\(.results\ //\ .\)\[\]\ \|\ select\(.status\ \!=\ \"completed\"\ and\ \(\(.feature\ \|\ if\ type\ ==\ \"object\
+2	0	flagsmith -p 56445 api api/v1/environments/***/experiments/ --jq \[\(.results\ //\ .\)\[\]\ \|\ select\(.status\ \!=\ \"completed\"\ and\ \(\(.feature\ \|\ if\ type\ ==\ \"object\
+2	0	flagsmith -p 56445 api api/v1/environments/***/experiments/ --jq \[\(.results\ //\ .\)\[\]\ \|\ select\(.status\ \!=\ \"completed\"\ and\ \(\(.feature\ \|\ if\ type\ ==\ \"object\
+42	0	flagsmith -p 56445 env get development --jq <id,name,api_key>  (captured, not printed)
+6	0	flagsmith -p 56445 feature get skill_demo_cta --jq .id 
+2	0	flagsmith -p 56445 api api/v1/environments/***/experiments/ --jq \[\(.results\ //\ .\)\[\]\ \|\ select\(.status\ \!=\ \"completed\"\ and\ \(\(.feature\ \|\ if\ type\ ==\ \"object\
+2	0	flagsmith -p 56445 api api/v1/environments/***/experiments/ --jq \[\(.results\ //\ .\)\[\]\ \|\ select\(.status\ \!=\ \"completed\"\ and\ \(\(.feature\ \|\ if\ type\ ==\ \"object\
+2	0	flagsmith -p 56445 api api/v1/environments/***/experiments/ --jq \[\(.results\ //\ .\)\[\]\ \|\ select\(.status\ \!=\ \"completed\"\ and\ \(\(.feature\ \|\ if\ type\ ==\ \"object\
+313	0	flagsmith -p 56445 --yes feature update skill_demo_cta --archive 
+41	0	flagsmith -p 56445 feature list --include-archived --jq \[.\[\]\ \|\ select\(.name\ ==\ \"skill_demo_cta\"\)\ \|\ \{name\,\ archived:\ \(.is_archived\ //\ .archived\)\}\]\[0\] 

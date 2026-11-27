@@ -1,0 +1,21 @@
+42	0	flagsmith -p 56445 env get development --jq <id,name,api_key>  (captured, not printed)
+51	0	flagsmith -p 56445 api api/v1/environments/***/experiments/1504/ --jq $'\n    (.experiment_rollout.multivariate_feature_state_values[0].multivariate_feature_option // .rollout_var
+27	0	flagsmith -p 56445 api api/v1/environments/***/experiments/1504/results/ --jq .results.as_of\ //\ \"\" 
+0	1	flagsmith -p 56445 api api/v1/environments/***/experiments/1504/results/refresh/ -X POST 
+42	0	flagsmith -p 56445 env get development --jq <id,name,api_key>  (captured, not printed)
+51	0	flagsmith -p 56445 api api/v1/environments/***/experiments/1504/ --jq $'\n    (.experiment_rollout.multivariate_feature_state_values[0].multivariate_feature_option // .rollout_var
+196	0	flagsmith -p 56445 api api/v1/environments/***/experiments/1504/results/ --jq $'# Decision filter for GET experiments/{id}/results/. xp.sh fills the __PLACEHOLDERS__.\n# try_free 
+42	0	flagsmith -p 56445 env get development --jq <id,name,api_key>  (captured, not printed)
+51	0	flagsmith -p 56445 api api/v1/environments/***/experiments/1504/ --jq $'\n    (.experiment_rollout.multivariate_feature_state_values[0].multivariate_feature_option // .rollout_var
+196	0	flagsmith -p 56445 api api/v1/environments/***/experiments/1504/results/ --jq $'# Decision filter for GET experiments/{id}/results/. xp.sh fills the __PLACEHOLDERS__.\n# try_free 
+84	0	flagsmith -p 56445 -e development flag get skill_demo_cta --jq \{enabled\,\ value\,\ weights:\ \[.variants\[\]\ \|\ \"\\\(.key\ //\ .id\)=\\\(.weight\)\"\]\,\ segment_overrides\} 
+958	0	flagsmith -p 56445 api api/v1/environments/***/experiments/1504/complete/ -X POST --input - 
+86	0	flagsmith -p 56445 -e development flag get skill_demo_cta --jq \{enabled\,\ value\,\ weights:\ \[.variants\[\]\ \|\ \"\\\(.key\ //\ .id\)=\\\(.weight\)\"\]\,\ segment_overrides\} 
+23	0	flagsmith -p 56445 api api/v1/environments/***/experiments/1504/ --jq \"\\\(.status\)\ \\\(.rollout_decision\)\ \\\(.rollout_variant\)\" 
+42	0	flagsmith -p 56445 env get development --jq <id,name,api_key>  (captured, not printed)
+8	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_verify_1 --test --jq .value 
+8	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_verify_2 --test --jq .value 
+8	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_verify_3 --test --jq .value 
+8	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_verify_4 --test --jq .value 
+8	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_verify_5 --test --jq .value 
+86	0	flagsmith -p 56445 -e development flag get skill_demo_cta --jq \{enabled\,\ value\,\ weights:\ \[.variants\[\]\ \|\ \"\\\(.key\ //\ .id\)=\\\(.weight\)\"\]\,\ segment_overrides\} 
