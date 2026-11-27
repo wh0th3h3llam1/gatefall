@@ -81,7 +81,7 @@ export function Stages() {
 
   const s = STAGES[stage];
   return (
-    <section id="how-it-works" className="st-stages" data-ink="ground" data-story-section data-station="gate" data-attract="true" aria-labelledby="stages-title">
+    <section id="how-it-works" className="st-stages" data-ink="split" data-story-section data-station="gate" data-attract="true" aria-labelledby="stages-title">
       <div className="st-stages-left" data-reveal>
         <h2 id="stages-title" className="sr-only">
           How it works

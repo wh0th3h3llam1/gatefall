@@ -54,8 +54,14 @@
   pointer-events: auto;
 }
 .st-nav[data-ink='ground'],
-.st-nav[data-ink='accent'] {
+.st-nav[data-ink='accent'],
+.st-nav[data-ink='split'] {
   color: var(--ink);
+}
+/* How it works: light ground on the left, the 3D field on the right where the links sit */
+.st-nav[data-ink='split'] .st-nav-links,
+.st-nav[data-ink='split'] .st-nav-links a {
+  color: var(--on-field);
 }
 .st-nav-mark {
   justify-self: start;
@@ -530,6 +536,9 @@
 }
 .st-room-panel {
   width: min(560px, 100%);
+  padding: 32px 32px 36px;
+  background: var(--field-ink);
+  clip-path: var(--corner-cut);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
