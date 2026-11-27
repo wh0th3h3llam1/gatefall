@@ -1,8 +1,4 @@
-'use client';
-
 import Link from 'next/link';
-import { useGameStore } from '../../game/store';
-import { MachineView2D } from '../play/MachineView2D';
 
 const FOLDERS = [
   // back to front; the front folder (Play) is yellow and holds the button
@@ -24,13 +20,9 @@ function GiantFork() {
 }
 
 export function Hero() {
-  const engine = useGameStore((s) => s.engine);
   return (
-    <section className="st-hero on-field" data-ink="field" data-station="hopper" data-attract="true" aria-labelledby="hero-title">
+    <section className="st-hero on-field" data-ink="field" data-story-section data-station="hopper" data-attract="true" aria-labelledby="hero-title">
       <GiantFork />
-      <div className="st-hero-machine" aria-hidden="true">
-        {engine ? <MachineView2D engine={engine} insetTop={0} insetBottom={0} className="st-hero-canvas" /> : null}
-      </div>
       <div className="st-hero-copy">
         <h1 id="hero-title" className="st-hero-title">
           gatefall

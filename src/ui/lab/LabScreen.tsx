@@ -1,7 +1,7 @@
 'use client';
 
 // /lab (03_AGENT_FRONTEND.md T5, UI_SPEC §2.3): the rail with Flagsmith's live results, Proof,
-// and the presenter's Ship lever. The rail is the complete 2D view; the canvas is enhancement.
+// and the presenter's Ship lever. The rail is the complete 2D view; A's towers canvas is enhancement.
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
@@ -15,9 +15,9 @@ import { useLabResults } from '../useLabResults';
 import { LeverControl } from './LeverControl';
 import { armCounts, fmtInt, fmtPct0, fmtPct1, primaryOf, whatThisMeans } from './meaning';
 import { ProofDrawer } from './ProofDrawer';
+import { StageOrPoster } from '../../scene/StageOrPoster';
 import { ShipDialog } from './ShipDialog';
 import { toSceneLab } from './sceneLab';
-import { Towers2D } from './Towers2D';
 import './lab.css';
 
 const dayTime = new Intl.DateTimeFormat(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
@@ -355,7 +355,7 @@ export function LabScreen() {
           </section>
         </aside>
         <section className="lab-canvas on-field" aria-label="Towers">
-          <Towers2D lab={lab} />
+          <StageOrPoster mode="lab" />
         </section>
       </main>
       <ShipDialog

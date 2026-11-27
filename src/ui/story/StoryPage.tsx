@@ -8,12 +8,16 @@ import { Nav } from './Nav';
 import { SoFar } from './SoFar';
 import { Stages } from './Stages';
 import { StoryRuntime } from './StoryRuntime';
+import { StoryStage } from './StoryStage';
+import { SmoothScroll } from '../../motion/SmoothScroll';
 import { TheTest } from './TheTest';
 import './story.css';
 
 export function StoryPage() {
   return (
-    <>
+    <SmoothScroll>
+      <div className="st-backdrop" aria-hidden="true" />
+      <StoryStage />
       <Nav />
       <main id="main" className="st-main">
         <Hero />
@@ -25,6 +29,6 @@ export function StoryPage() {
       </main>
       <Footer />
       <StoryRuntime />
-    </>
+    </SmoothScroll>
   );
 }

@@ -298,23 +298,8 @@
   position: sticky;
   top: 64px;
   height: calc(100svh - 64px);
-  display: grid;
-  place-items: center;
-  padding: 32px;
+  overflow: hidden;
   background: var(--field-ink);
-}
-.lab-towers {
-  width: min(720px, 100%);
-  height: auto;
-  max-height: 100%;
-}
-.lab-tower-label {
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 22px;
-}
-.lab-tower-sub {
-  font-size: 13px;
 }
 
 /* Proof sheet and Ship dialog (Radix) */
@@ -527,9 +512,9 @@
     border-right: 0;
   }
   .lab-canvas {
-    position: static;
-    height: auto;
-    min-height: 60svh;
+    position: relative;
+    top: 0;
+    height: 70svh;
   }
   .lab-bar-links a:not(.btn-fork) {
     display: none;

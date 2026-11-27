@@ -6,7 +6,7 @@ const HEIGHTS = [86, 100, 72, 94, 64, 88, 100, 78];
 
 export function Footer() {
   return (
-    <footer className="st-footer on-field" data-ink="field">
+    <footer className="st-footer on-field" data-ink="field" data-opaque="true">
       <p className="st-mark" aria-label="gatefall">
         {LETTERS.map((l, i) => (
           <span key={i} className="st-mark-block" style={{ height: `${HEIGHTS[i]}%` }} aria-hidden="true">
