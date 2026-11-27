@@ -4,7 +4,7 @@ Every agent reads this file first. Only the **Lead** edits it. Need a change? Wr
 
 **Contract version: 1.2 — 2026-11-25 22:05 PT** (v1.1: exposure via getExperimentFlag; v1.2: real Flagsmith results shape)
 
-**Live Flagsmith IDs:** org 42153 (free plan) · project 56445 · envs production 120740 / simulation 120741 / development 120742 · feature `end_screen` 305051 · mv option `near_miss` 37020 · experiments dev **698** (running since Thu 09:05 PT; 543 was completed by C's Ship test), sim 544 (running), prod 545 (draft, start at prod deploy). Keys live only in `.env.local`.
+**Live Flagsmith IDs:** org 42153 (free plan) · project 56445 · envs production 120740 / simulation 120741 / development 120742 · feature `end_screen` 305051 · mv option `near_miss` 37020 · experiments dev **698** (running since Thu 09:05 PT; 543 was completed by C's Ship test), sim 544 (running), prod **545** (running since Fri 12:34 PT, live at https://gatefall.vercel.app). Keys live only in `.env.local`, and on Vercel as production env vars.
 
 ---
 

@@ -1,0 +1,65 @@
+{
+  "method": "POST",
+  "path": "/environments/***/experiments/545/start/",
+  "status": 200,
+  "ms": 1793,
+  "body": {
+    "id": 545,
+    "feature": {
+      "id": 305051,
+      "name": "end_screen",
+      "type": "MULTIVARIATE",
+      "initial_value": "scorecard",
+      "multivariate_options": [
+        {
+          "id": 37020,
+          "uuid": "69c78bf1-adc2-4134-aed8-036640fd7175",
+          "type": "unicode",
+          "integer_value": null,
+          "string_value": "near_miss",
+          "boolean_value": null,
+          "default_percentage_allocation": 0,
+          "key": "near_miss"
+        }
+      ]
+    },
+    "name": "End-screen near miss",
+    "hypothesis": "If the end screen replays the marble you lost by the smallest margin, more players start another run, because a near miss reads as 'almost' rather than 'failed'. We expect the share of players who replay at least once to rise.",
+    "status": "running",
+    "metrics": [
+      {
+        "id": 596,
+        "metric": 536,
+        "metric_name": "Replayed",
+        "aggregation": "occurrence",
+        "direction": "up",
+        "expected_direction": "increase",
+        "created_at": "2026-11-26T05:52:34.060732Z"
+      },
+      {
+        "id": 597,
+        "metric": 537,
+        "metric_name": "Replays per player",
+        "aggregation": "count",
+        "direction": "up",
+        "expected_direction": "increase",
+        "created_at": "2026-11-26T05:52:34.060789Z"
+      },
+      {
+        "id": 598,
+        "metric": 538,
+        "metric_name": "Runs finished",
+        "aggregation": "count",
+        "direction": "up",
+        "expected_direction": "not_decrease",
+        "created_at": "2026-11-26T05:52:34.060827Z"
+      }
+    ],
+    "created_at": "2026-11-26T05:52:34.054113Z",
+    "updated_at": "2026-11-27T20:34:20.051514Z",
+    "started_at": "2026-11-27T20:34:20.038068Z",
+    "ended_at": null,
+    "rollout_decision": null,
+    "rollout_variant": null
+  }
+}

@@ -19,6 +19,7 @@ Run by the Lead on **Wed Nov 25 21:50–21:55 PT (Nov 26 05:50–05:55 UTC)** ag
 | 13 | `GET …/warehouse-connections/12731/events/` | 200 | dev event names: `run_finished`, `$flag_exposure`, `replay`, `run_started` | — |
 | 14 | `GET …/experiments/543/results/` and `/exposures/` | 200 | `{"results": null}` / `{"exposures": null}` (not computed yet) | — |
 | 15 | `POST …/543/results/refresh/` and `/exposures/refresh/` | **202** | async; empty body | `refresh-DEV.redacted.json` |
+| 16 | Vercel production deploy (https://gatefall.vercel.app), then `POST …/experiments/545/start/` (Fri Nov 27 20:34:20 UTC) | 200 | **prod 545 running**. The live `/api/lab/results?source=real` reports `running` after a refresh (202). | `start-REAL.redacted.json` |
 
 ## API shapes that differ from the OpenAPI (mapper must handle them)
 - `results/` returns `{"results": null}` before computation, wrapped in a `results` key, not the bare `ExperimentResults` object.
