@@ -1,6 +1,7 @@
-// The "/" story page (UI_SPEC §2.1): seven chapters in order. Server component; the
+// The "/" story page (UI_SPEC §2.1): the chapters in order (M7 redesign: dark, one accent). Server component; the
 // interactive chapters are client components.
 import { CtaSentence } from './CtaSentence';
+import { FlagsmithPanel } from './FlagsmithPanel';
 import { Footer } from './Footer';
 import { Hero } from './Hero';
 import { MachineRoom } from './MachineRoom';
@@ -11,6 +12,7 @@ import { StoryRuntime } from './StoryRuntime';
 import { StoryStage } from './StoryStage';
 import { SmoothScroll } from '../../motion/SmoothScroll';
 import { TheTest } from './TheTest';
+import { WhyItMatters } from './WhyItMatters';
 import './story.css';
 
 export function StoryPage() {
@@ -21,9 +23,11 @@ export function StoryPage() {
       <Nav />
       <main id="main" className="st-main">
         <Hero />
+        <WhyItMatters />
         <Stages />
         <TheTest />
         <SoFar />
+        <FlagsmithPanel />
         <MachineRoom />
         <CtaSentence />
       </main>

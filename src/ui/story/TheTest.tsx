@@ -1,42 +1,30 @@
-'use client';
-
-import { useState } from 'react';
-import type { EndScreenVariant } from '../../contracts/types';
-import { HYPOTHESIS } from '../../flagsmith/names';
+// The test: the two end screens side by side. Grey is the control, orange the variant.
 import { DEMO_RESULT } from '../../game/fixtures/demoTrace';
 import { EndScreen } from '../EndScreen';
 
-const OPTIONS: { value: EndScreenVariant; label: string }[] = [
-  { value: 'scorecard', label: 'Scorecard' },
-  { value: 'near_miss', label: 'Near miss' },
-];
-
 export function TheTest() {
-  const [v, setV] = useState<EndScreenVariant>('near_miss');
   return (
-    <section id="the-test" className="st-test" data-ink="ground" data-opaque="true" data-story-section data-station="split" aria-labelledby="test-title">
-      <div className="st-disc" data-variant={v} aria-hidden="true" />
-      <div className="st-test-card" data-reveal>
-        <EndScreen key={v} preview result={DEMO_RESULT} variant={v} caption={v === 'near_miss' ? DEMO_RESULT.nearMiss?.caption : null} className="st-swap" />
-        <p className="st-example-note">Example run</p>
+    <section id="the-test" className="st-test" data-story-block data-opaque="true" data-story-section data-station="split" aria-labelledby="test-title">
+      <h2 id="test-title" className="st-section-title">
+        Two end screens. Each player sees one.
+      </h2>
+      <div className="st-test-pair">
+        <figure className="st-test-arm" data-arm="control" data-reveal>
+          <EndScreen preview result={DEMO_RESULT} variant="scorecard" />
+          <figcaption className="st-test-cap">
+            <span className="st-arm-dot" aria-hidden="true" />
+            Scorecard, the control
+          </figcaption>
+        </figure>
+        <figure className="st-test-arm" data-arm="variant" data-reveal>
+          <EndScreen preview result={DEMO_RESULT} variant="near_miss" caption={DEMO_RESULT.nearMiss?.caption} />
+          <figcaption className="st-test-cap">
+            <span className="st-arm-dot" aria-hidden="true" />
+            Near miss, the variant: it replays the marble you almost saved
+          </figcaption>
+        </figure>
       </div>
-      <p className="st-test-fact">Shown to 50% of players, decided by Flagsmith</p>
-      <div className="st-test-list" data-reveal>
-        <fieldset className="st-radios">
-          <legend className="st-legend">
-            <h2 id="test-title" className="st-test-heading">
-              two end screens
-            </h2>
-          </legend>
-          {OPTIONS.map((o) => (
-            <label key={o.value} className="st-radio" data-checked={v === o.value}>
-              <input type="radio" name="end-screen" value={o.value} checked={v === o.value} onChange={() => setV(o.value)} />
-              {o.label}
-            </label>
-          ))}
-        </fieldset>
-        <p className="st-hypothesis">{HYPOTHESIS}</p>
-      </div>
+      <p className="st-test-note">Example run. The bet: seeing how close you came makes you play again.</p>
     </section>
   );
 }

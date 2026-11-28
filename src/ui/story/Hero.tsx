@@ -1,51 +1,40 @@
+'use client';
+
 import Link from 'next/link';
+import { useDemoEnabled } from '../demo/useRemoteFlags';
 
-const FOLDERS = [
-  // back to front; the front folder (Play) is yellow and holds the button
-  { label: 'Ship it', href: '#machine-room', x: '76%' },
-  { label: 'Live results', href: '#so-far', x: '57%' },
-  { label: 'The test', href: '#the-test', x: '38%' },
-  { label: 'How it works', href: '#how-it-works', x: '19%' },
-] as const;
+export const HERO_TITLE = 'A marble game that runs a real A/B test on Flagsmith.';
+export const HERO_SUB = 'Flagsmith picks which end screen each player sees. We count who plays again, then ship the winner.';
 
-/** The giant Fork (UI_SPEC §5.1): stem plus two quarter-arcs, cropped by the right edge. */
-function GiantFork() {
+/** "Run the demo" shows only when the demo client exists and demo_mode is on. */
+export function DemoLink({ className }: { className?: string }) {
+  const enabled = useDemoEnabled();
+  if (!enabled) return null;
   return (
-    <svg className="st-fork" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={4} strokeLinecap="round" aria-hidden="true">
-      <path d="M12 24 V14" />
-      <path d="M12 14 C12 9 6 8 4 2" />
-      <path d="M12 14 C12 9 18 8 20 2" />
-    </svg>
+    <Link href="/play?demo=1" className={className} data-testid="run-demo">
+      Run the demo
+    </Link>
   );
 }
 
 export function Hero() {
+  const demo = useDemoEnabled();
   return (
-    <section className="st-hero on-field" data-ink="field" data-story-section data-station="hopper" data-attract="true" aria-labelledby="hero-title">
-      <GiantFork />
-      <div className="st-hero-copy">
-        <h1 id="hero-title" className="st-hero-title">
-          gatefall
-        </h1>
-        <p className="st-hero-sentence">
-          A 45-second marble machine where you are the feature flag. Every run is part of a live A/B test.
+    <section className="st-hero" data-story-block data-story-section data-station="hopper" data-attract="true" aria-labelledby="hero-title">
+      <h1 id="hero-title" className="st-hero-title" data-testid="hero-title">
+        {HERO_TITLE}
+      </h1>
+      <div className="st-hero-foot">
+        <p className="st-hero-sub" data-testid="hero-sub">
+          {HERO_SUB}
         </p>
-      </div>
-      <nav className="st-folders" aria-label="Chapters">
-        {FOLDERS.map((f, i) => (
-          <a key={f.href} href={f.href} aria-label={f.label} className="st-folder" style={{ ['--i' as string]: i, ['--tab-x' as string]: f.x }}>
-            <span className="st-tab">{f.label}</span>
-          </a>
-        ))}
-        <div className="st-folder st-folder--front" style={{ ['--i' as string]: FOLDERS.length, ['--tab-x' as string]: '0%' }}>
-          <Link href="/play" className="st-tab">
-            Play
-          </Link>
-          <Link href="/play" className="btn-fork btn-fork--ink st-play-btn">
+        <div className="st-hero-actions">
+          <DemoLink className="btn-fork" />
+          <Link href="/play" className={demo ? 'btn-fork st-btn-2' : 'btn-fork'} data-testid="play-run">
             Play a run
           </Link>
         </div>
-      </nav>
+      </div>
     </section>
   );
 }

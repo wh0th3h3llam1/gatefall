@@ -207,3 +207,29 @@ test('layout curves match three.js CatmullRomCurve3 (centripetal), so marbles ri
     }
   }
 });
+
+test('the demo bot plays well, logs its flips, leaves a timing near miss, and re-simulates exactly', () => {
+  for (const seed of [1, 7, 42, 2026, 0xdead]) {
+    const e = createEngine(seed);
+    e.start({ runIndex: 1, bot: { seed: seed ^ 0x5eed } });
+    let guard = 0;
+    while (e.phase !== 'ended' && guard++ < 10000) e.tick(1 / 60);
+    const r = e.result!;
+    const log = e.log!;
+    assert.ok(log.flips.length > 10, `seed ${seed}: the bot flips gates`);
+    assert.ok(r.correct > r.lost, `seed ${seed}: good timing (${r.correct} saved, ${r.lost} lost)`);
+    assert.ok(r.lost > 0, `seed ${seed}: imperfect timing`);
+    assert.ok(r.nearMiss && r.nearMiss.kind !== 'wrong_way' && r.nearMiss.kind !== 'closest_save', `seed ${seed}: a timing near miss (${r.nearMiss?.caption})`);
+    assert.deepEqual(resimulate(log), log.marbles);
+  }
+});
+
+test('the same bot seed plays the same run', () => {
+  const run = () => {
+    const e = createEngine(99);
+    e.start({ runIndex: 1, bot: { seed: 5 } });
+    while (e.phase !== 'ended') e.tick(1 / 30);
+    return e.log!.flips;
+  };
+  assert.deepEqual(run(), run());
+});

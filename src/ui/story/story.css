@@ -1,20 +1,27 @@
-/* "/" story page (UI_SPEC §2.1). Prefix st-. Plain global CSS: the Turbopack *.css rule strips
-   CSS Modules (see PROGRESS.md). */
+/* "/" story page (M7). Prefix st-. Plain global CSS: the Turbopack *.css rule strips CSS Modules.
+   Dark only, tokens only (A's palette): sections sit on --ground, --surface or --field-ink; text is
+   --ink on ground and surface, --on-field on field-ink. --accent is the one accent and the variant
+   colour; --control is the control's grey. */
 
 .st-main > section,
 .st-footer {
   position: relative;
   z-index: 1;
-  scroll-margin-top: 64px;
+  scroll-margin-top: 72px;
+}
+.st-main {
+  --st-line: color-mix(in oklab, var(--ink) 16%, transparent);
+  --st-control: var(--control, var(--muted));
+  color: var(--ink);
 }
 
-/* Layers, bottom to top: the field (-2), the hero's giant Fork (-1), A's canvas (0), the chapters (1+).
-   The hero, the right half of How it works and the machine room are transparent: the 3D shows through. */
+/* Layers, bottom to top: the ground (-2), A's canvas (0), the chapters (1+).
+   The hero, the right of How it works and the machine room are transparent: the 3D shows through. */
 .st-backdrop {
   position: fixed;
   inset: 0;
   z-index: -2;
-  background: var(--field-ink);
+  background: var(--ground);
 }
 .st-stage {
   position: fixed;
@@ -35,37 +42,69 @@
   }
 }
 
-/* Nav: a plain bar; its ink follows the chapter under it. */
-.st-nav {
+.st-section-title {
+  font-size: var(--step-head);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  max-width: 22ch;
+  text-wrap: balance;
+}
+
+/* ---- Top: the site_banner above a plain bar ---- */
+.st-top {
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 40;
+  color: var(--ink);
+  pointer-events: none;
+}
+.st-top > * {
+  pointer-events: auto;
+}
+.st-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 36px;
+  padding: 0 8px 0 var(--gutter);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: var(--step-small);
+  font-weight: 600;
+}
+.st-banner-text {
+  flex: 1;
+  text-align: center;
+  padding: 8px 0;
+}
+.st-banner-close {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.st-banner-close:focus-visible {
+  outline: var(--focus-ring) solid var(--accent-ink);
+  outline-offset: -4px;
+}
+.st-nav {
   display: grid;
   grid-template-columns: 1fr auto auto;
   align-items: center;
   gap: 32px;
   height: 64px;
   padding: 0 var(--gutter);
-  color: var(--on-field);
-  transition: color 300ms var(--ease-out);
-  pointer-events: none;
-}
-.st-nav > * {
-  pointer-events: auto;
-}
-.st-nav[data-ink='ground'],
-.st-nav[data-ink='accent'],
-.st-nav[data-ink='split'] {
-  color: var(--ink);
-}
-/* How it works: light ground on the left, the 3D field on the right where the links sit */
-.st-nav[data-ink='split'] .st-nav-links,
-.st-nav[data-ink='split'] .st-nav-links a {
-  color: var(--on-field);
+  background: color-mix(in oklab, var(--ground) 92%, transparent);
+  white-space: nowrap;
 }
 .st-nav-mark {
   justify-self: start;
-  font-family: var(--font-display), system-ui, sans-serif;
+  font-family: var(--font-display-stack);
   font-weight: 700;
   font-size: 26px;
   letter-spacing: -0.04em;
@@ -77,15 +116,13 @@
 .st-nav-links {
   display: flex;
   gap: 28px;
-  font-weight: 600;
-  font-size: 16px;
 }
 .st-nav-links a {
-  text-decoration: none;
-  min-height: 44px;
   display: inline-flex;
   align-items: center;
-  transition: color var(--t-hover) var(--ease-out);
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: none;
 }
 @media (hover: hover) and (pointer: fine) {
   .st-nav-links a:hover {
@@ -100,430 +137,409 @@
   padding-bottom: 10px;
   font-size: 16px;
 }
-.st-nav :focus-visible {
-  outline-color: currentColor;
+
+/* Secondary action: one tone step up from the ground */
+.btn-fork.st-btn-2 {
+  --btn-bg: var(--surface);
+  --btn-ink: var(--ink);
+  --btn-bg-hover: color-mix(in oklab, var(--surface) 80%, var(--ink));
+  --btn-ring: var(--accent);
 }
 
-/* 1. Hero: bottle field, giant Fork, the machine band, the folder stack. */
+/* ---- Hero: the claim across the top, the 3D machine through the middle, the sentence and actions below ---- */
 .st-main > .st-hero {
-  z-index: auto; /* no stacking context, so the Fork can sit behind the canvas */
-  min-height: max(100svh, 760px);
-  overflow: clip;
+  min-height: max(100svh, 720px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 112px var(--gutter) 56px;
   background: transparent;
-  color: var(--on-field);
-}
-.st-fork {
-  position: absolute;
-  top: max(12vh, 84px);
-  right: -48vh;
-  height: 120vh;
-  width: 120vh;
-  color: var(--accent);
-  z-index: -1;
-}
-.st-hero-copy {
-  position: relative;
-  z-index: 2;
-  padding: 72px var(--gutter) 0;
-  text-align: center;
 }
 .st-hero-title {
-  font-size: var(--step-display);
-  line-height: 0.88;
+  font-size: clamp(25px, 6.1vw, 100px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  max-width: 15em;
 }
-.st-hero-sentence {
-  margin: 20px auto 0;
-  max-width: 46ch;
-  font-size: 20px;
-  line-height: 1.4;
+.st-hero-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px 48px;
+  flex-wrap: wrap;
 }
-
-.st-folders {
-  position: absolute;
-  z-index: 3;
-  left: 0;
-  right: 0;
-  top: 66%;
-  bottom: 0;
+.st-hero-sub {
+  max-width: 36ch;
+  font-size: var(--step-lead);
+  line-height: 1.35;
 }
-.st-folder {
-  --band: #173826;
-  position: absolute;
-  left: 7vw;
-  width: 86vw;
-  top: calc(var(--i) * 36px + 36px);
-  bottom: 0;
-  background: var(--band);
-  color: var(--on-field);
-  text-decoration: none;
-}
-.st-folder:nth-child(2) {
-  --band: #1f4733;
-}
-.st-folder:nth-child(3) {
-  --band: #285440;
-}
-.st-folder:nth-child(4) {
-  --band: var(--mid);
-}
-.st-folder--front {
-  --band: var(--accent);
-  color: var(--accent-ink);
-  bottom: -40px;
-}
-.st-tab {
-  position: absolute;
-  bottom: 100%;
-  left: var(--tab-x);
-  height: 36px;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 28px;
-  background: var(--band);
-  font-weight: 600;
-  font-size: 15px;
-  white-space: nowrap;
-  text-decoration: none;
-  color: inherit;
-  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
-}
-.st-folder:focus-visible {
-  outline-color: var(--accent);
-  outline-offset: -4px;
-}
-.st-tab:focus-visible {
-  outline-offset: -4px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .st-folder:not(.st-folder--front):hover {
-    --band: #3a6d55;
-  }
-}
-.st-play-btn {
-  position: absolute;
-  left: 32px;
-  top: 32px;
+.st-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
-/* 2. How it works: clause left on ground, real config fragment right over the field. */
-.st-stages {
+/* ---- Why it matters: one row of three, hairlines between ---- */
+.st-why {
+  background: var(--surface);
+  padding: 72px var(--gutter);
+}
+.st-why-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  min-height: 88svh;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.st-why-item {
+  padding: 8px 32px 8px;
+}
+.st-why-item:first-child {
+  padding-left: 0;
+}
+.st-why-item + .st-why-item {
+  border-left: 1px solid var(--st-line);
+}
+.st-why-title {
+  font-size: clamp(24px, 2vw, 32px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.st-why-text {
+  margin-top: 12px;
+  max-width: 30ch;
+  font-size: var(--step-body);
+  line-height: var(--text-leading);
+}
+
+/* ---- How it works: pinned, steps left, 3D and the Flagsmith call right ---- */
+.st-stages {
+  background: transparent;
+}
+/* the nav link lands exactly where the pin starts; the left column's padding clears the bar */
+.st-main > .st-stages[data-mode='pin'] {
+  scroll-margin-top: 0;
+}
+.st-stages-pin {
+  display: grid;
+  grid-template-columns: minmax(360px, 5fr) 7fr;
+  min-height: 100svh;
+}
+.st-stages[data-mode='stack'] .st-stages-pin {
+  min-height: 0;
+  display: block;
 }
 .st-stages-left {
-  background: var(--ground);
-  padding: 120px var(--gutter) 56px;
+  background: var(--surface);
+  padding: 112px var(--gutter) 64px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 48px;
-}
-.st-clause {
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-weight: 700;
-  font-size: clamp(40px, 4.6vw, 76px);
-  line-height: 0.92;
-  letter-spacing: -0.04em;
-  max-width: 13ch;
-  text-wrap: balance;
-}
-.st-range {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 8px 20px;
-  max-width: 560px;
-}
-.st-range-label {
-  font-weight: 600;
-}
-.st-range-out {
-  grid-column: 1 / -1;
-  font-size: var(--step-small);
-  color: var(--muted);
-}
-.st-range input[type='range'] {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 100%;
-  height: 44px;
-  margin: 0;
-  background: transparent;
-  cursor: pointer;
-}
-.st-range input[type='range']::-webkit-slider-runnable-track {
-  height: 4px;
-  background: var(--ink);
-}
-.st-range input[type='range']::-moz-range-track {
-  height: 4px;
-  background: var(--ink);
-}
-.st-range input[type='range']::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 32px;
-  height: 32px;
-  margin-top: -14px;
-  border: 0;
-  background: var(--accent);
-  clip-path: var(--fork-clip);
-  --notch: 8px;
-}
-.st-range input[type='range']::-moz-range-thumb {
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 0;
-  background: var(--accent);
-  clip-path: var(--fork-clip);
-  --notch: 8px;
-}
-.st-range input[type='range']:focus-visible {
-  outline-offset: 4px;
-}
-
-.st-stages-right {
-  background: transparent;
-  display: grid;
-  place-items: center;
-  padding: 96px var(--gutter) 56px;
-}
-.st-frag {
-  width: min(440px, 100%);
-  padding: 24px 28px 28px;
-  background: var(--ground);
-  color: var(--ink);
-  border: 1px solid #dcdcdc;
-  clip-path: var(--corner-cut);
-}
-.st-frag-title {
-  font-weight: 600;
-  font-size: var(--step-small);
-  color: var(--muted);
-  margin-bottom: 12px;
-}
-.st-frag-list {
-  margin: 0;
-}
-.st-frag-list > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 10px 0;
-  border-top: 1px solid #e4e4e4;
-}
-.st-frag-list > div:first-child {
-  border-top: 0;
-}
-.st-frag-list dt {
-  color: var(--muted);
-}
-.st-frag-list dd {
-  margin: 0;
-  text-align: right;
-  font-weight: 600;
-}
-.st-frag code,
-.st-frag-pre {
-  font-family: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
-  font-size: 0.88em;
-}
-.st-frag-pre {
-  margin: 0;
-  white-space: pre-wrap;
-  line-height: 1.55;
-}
-
-/* 3. The test: list bottom-left, the disc and the live end-screen card on the right. */
-.st-test {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  grid-template-areas: 'list stage';
-  align-items: end;
   gap: 32px;
-  min-height: 100svh;
-  padding: 120px var(--gutter) 72px;
-  background: var(--ground);
+}
+.st-stages[data-mode='stack'] .st-stages-left {
+  padding-bottom: 8px;
+}
+.st-stages-title {
+  font-size: var(--step-head);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.st-progress {
+  height: 4px;
+  background: color-mix(in oklab, var(--ink) 14%, transparent);
   overflow: hidden;
 }
-.st-disc,
-.st-test-card {
-  grid-area: stage;
-  align-self: center;
-  justify-self: center;
-}
-.st-disc {
-  width: min(64vh, 100%);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--surface);
-  transition: background-color 300ms var(--ease-out);
-}
-.st-disc[data-variant='near_miss'] {
+.st-progress-fill {
+  display: block;
+  height: 100%;
   background: var(--accent);
+  transform-origin: 0 50%;
+  transition: transform var(--t-ui) var(--ease-out);
 }
-.st-test-card {
-  position: relative;
-  z-index: 1;
-  width: min(440px, 100%);
-}
-.st-example-note {
-  margin-top: 8px;
-  font-size: var(--step-small);
-  color: var(--muted);
-}
-.st-test-fact {
-  grid-area: stage;
-  align-self: end;
-  justify-self: end;
-  max-width: 22ch;
-  font-size: 17px;
-  font-weight: 600;
-  text-align: right;
-}
-.st-test-list {
-  grid-area: list;
-}
-.st-radios {
-  border: 0;
+.st-steps {
+  list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
+  gap: 4px;
 }
-.st-legend {
-  padding: 0;
-  margin-bottom: 8px;
-}
-.st-test-heading,
-.st-radio {
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-weight: 700;
-  font-size: clamp(28px, 2.9vw, 44px);
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-}
-.st-test-heading {
-  color: var(--muted);
-}
-.st-radio {
+.st-step {
   display: flex;
   align-items: center;
   gap: 14px;
-  min-height: 48px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--muted);
+  font-family: var(--font-display-stack);
+  font-weight: 700;
+  font-size: clamp(26px, 2.4vw, 36px);
+  letter-spacing: -0.03em;
+  text-align: left;
   cursor: pointer;
-  transition: color 300ms var(--ease-out);
+  transition: color var(--t-ui) var(--ease-out);
 }
-.st-radio[data-checked='true'] {
+.st-step[data-state='done'] {
   color: var(--ink);
 }
-.st-radio input {
-  appearance: none;
-  -webkit-appearance: none;
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  border: 3px solid currentColor;
-  border-radius: 50%;
+.st-step[data-state='current'] {
+  color: var(--accent);
 }
-.st-radio input:checked {
-  background: var(--ink);
-  box-shadow: inset 0 0 0 3px var(--ground);
-}
-.st-radio input:focus-visible {
+.st-step:focus-visible {
+  outline: var(--focus-ring) solid var(--accent);
   outline-offset: 4px;
 }
-.st-hypothesis {
-  margin-top: 28px;
-  max-width: 42ch;
-  font-size: 20px;
-  line-height: 1.45;
+@media (hover: hover) and (pointer: fine) {
+  .st-step[data-state='next']:hover {
+    color: var(--ink);
+  }
+}
+.st-step-mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+}
+.st-step[data-state='done'] .st-step-mark {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+.st-step[data-state='current'] .st-step-mark {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.st-step-text {
+  margin-top: auto;
+  max-width: 40ch;
+  font-size: var(--step-lead);
+  line-height: 1.4;
+}
+.st-stages-right {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 112px var(--gutter) 64px;
 }
 
-/* 4. So far: the yellow chapter, stepped figure tiles. */
-.st-sofar {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-template-rows: auto auto;
-  column-gap: 16px;
-  padding: 120px var(--gutter) 64px;
-  background: var(--accent);
-  color: var(--accent-ink);
+.st-flagcard {
+  margin: 0;
+  width: min(460px, 100%);
+  padding: 20px 24px 24px;
+  background: var(--field-ink);
+  color: var(--on-field);
 }
-.st-tile {
-  grid-row: 1;
-  align-self: end;
+.st-flagcard-title {
+  font-weight: 600;
+  font-size: var(--step-small);
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.st-flagcard-code {
+  margin: 0;
+  font-family: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.st-flagcard-note {
+  margin-top: 14px;
+  font-size: var(--step-small);
+  line-height: 1.45;
+  color: var(--on-field-muted, var(--on-field));
+}
+
+/* stacked (reduced motion, phones): plain blocks */
+.st-stack {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--gutter) 72px;
+  background: var(--surface);
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 28px;
-  clip-path: var(--corner-cut);
+  gap: 48px;
 }
-.st-tile--1 {
-  grid-column: 1 / 7;
-  height: 70vh;
-  min-height: 420px;
-  background: var(--ink);
-  color: var(--on-field);
+.st-stack-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px 48px;
+  align-items: start;
+  padding-top: 40px;
 }
-.st-tile--2 {
-  grid-column: 7 / 10;
-  height: calc(70vh - 14vh);
-  min-height: 330px;
+.st-stack-block + .st-stack-block {
+  border-top: 1px solid var(--st-line);
+}
+.st-stack-name {
+  font-size: clamp(26px, 2.4vw, 36px);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  grid-column: 1;
+}
+.st-stack-text {
+  grid-column: 1;
+  max-width: 40ch;
+  font-size: var(--step-lead);
+  line-height: 1.4;
+}
+.st-stack-block .st-flagcard {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: end;
+}
+
+/* ---- The test: two end screens side by side ---- */
+.st-test {
   background: var(--ground);
-  color: var(--ink);
+  padding: 144px var(--gutter) 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
 }
-.st-tile--3 {
-  grid-column: 10 / 13;
-  height: calc(70vh - 26vh);
-  min-height: 260px;
-  background: var(--mid);
-  color: var(--on-field);
+.st-test-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
 }
-.st-sofar-title {
-  grid-row: 1;
-  grid-column: 7 / 13;
-  align-self: start;
-  font-size: var(--step-head);
-  padding-top: 8px;
+.st-test-arm {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 40px;
+  background: var(--surface);
+}
+.st-test-arm .es-card {
+  width: min(440px, 100%);
+  align-self: center;
+}
+.st-test-cap {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-weight: 600;
+  font-size: var(--step-body);
+}
+.st-arm-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  translate: 0 1px;
+  background: var(--st-control);
+}
+[data-arm='variant'] .st-arm-dot {
+  background: var(--accent);
+}
+.st-test-note {
+  font-size: var(--step-small);
+  color: var(--muted);
+}
+
+/* ---- Live results: three figures on one baseline ---- */
+.st-live {
+  background: var(--surface);
+  padding: 120px var(--gutter) 72px;
+}
+.st-live-row {
+  display: grid;
+  grid-template-columns: 6fr 3fr 3fr;
+  align-items: end;
+  gap: 32px;
+  margin-top: 56px;
+}
+.st-live-fig {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .st-figure {
-  font-family: var(--font-display), system-ui, sans-serif;
+  font-family: var(--font-display-stack);
   font-weight: 700;
   font-size: clamp(56px, 6vw, 112px);
   line-height: 0.88;
   letter-spacing: -0.04em;
 }
-.st-tile--1 .st-figure {
+.st-live-fig:first-child .st-figure {
   font-size: clamp(88px, 11vw, 200px);
+}
+.st-live-fig[data-arm='control'] .st-figure {
+  color: var(--st-control);
+}
+.st-live-fig[data-arm='variant'] .st-figure {
+  color: var(--accent);
 }
 .st-figure.st-figure--word {
   font-size: clamp(32px, 3.2vw, 56px);
   line-height: 1;
 }
-.st-tile-caption {
+.st-live-cap {
   font-weight: 600;
 }
-.st-sofar-meta {
-  grid-row: 2;
-  grid-column: 1 / -1;
-  margin-top: 20px;
+.st-live-meta {
+  margin-top: 40px;
   font-size: var(--step-small);
+  color: var(--muted);
 }
-.st-sofar-error {
+.st-live-meta .link {
+  color: var(--ink);
+}
+.st-live-error {
   color: var(--ink);
   font-weight: 600;
 }
 
-/* 5. The machine room: a sticky two-screen scene with held text panels. */
+/* ---- What Flagsmith controls: a real table ---- */
+.st-panel {
+  background: var(--ground);
+  padding: 120px var(--gutter) 96px;
+}
+.st-panel-table {
+  width: 100%;
+  margin-top: 40px;
+  border-collapse: collapse;
+  font-size: var(--step-body);
+}
+.st-panel-table th,
+.st-panel-table td {
+  padding: 18px 16px 18px 0;
+  border-bottom: 1px solid var(--st-line);
+  text-align: left;
+  vertical-align: baseline;
+}
+.st-panel-table thead th {
+  padding-top: 0;
+  font-size: var(--step-small);
+  font-weight: 600;
+  color: var(--muted);
+}
+.st-panel-table tbody th {
+  font-weight: 600;
+  width: 40%;
+}
+.st-panel-table code {
+  font-family: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  font-size: 0.92em;
+}
+.st-panel-status {
+  font-weight: 600;
+  color: var(--muted);
+}
+.st-panel-status[data-on='true'] {
+  color: var(--accent);
+}
+
+/* ---- The machine room: a sticky two-screen scene with held text panels ---- */
 .st-room {
   height: 300vh;
   background: transparent;
-  color: var(--on-field);
 }
 .st-room-sticky {
   position: sticky;
@@ -538,23 +554,23 @@
   width: min(560px, 100%);
   padding: 32px 32px 36px;
   background: var(--field-ink);
-  clip-path: var(--corner-cut);
+  color: var(--on-field);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 24px;
 }
 .st-room-text {
-  font-family: var(--font-display), system-ui, sans-serif;
+  font-family: var(--font-display-stack);
   font-weight: 700;
-  font-size: clamp(36px, 4vw, 64px);
-  line-height: 0.95;
-  letter-spacing: -0.04em;
+  font-size: clamp(32px, 3.4vw, 56px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 .st-room-counts {
   font-size: var(--step-small);
-  color: var(--on-field-muted);
+  color: var(--on-field-muted, var(--on-field));
 }
 .st-room-markers {
   position: absolute;
@@ -566,10 +582,10 @@
   flex: 1;
 }
 
-/* 6. Play as …: a sentence with a blank. */
+/* ---- Play as …: a sentence with a blank ---- */
 .st-cta {
   padding: 160px var(--gutter) 120px;
-  background: var(--ground);
+  background: var(--surface);
 }
 .st-cta-line {
   font-size: clamp(44px, 6.4vw, 104px);
@@ -584,19 +600,17 @@
   padding: 0 0.15em;
   border: 0;
   border-radius: 0;
-  background: var(--surface);
+  background: var(--ground);
   color: var(--ink);
   font: inherit;
   letter-spacing: inherit;
   vertical-align: baseline;
-  clip-path: var(--corner-cut);
-  --notch: 0.18em;
 }
 .st-cta-input::placeholder {
   color: var(--muted);
 }
 .st-cta-input:focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--accent);
   outline-offset: -3px;
 }
 .st-cta-submit {
@@ -608,17 +622,10 @@
   font: inherit;
   letter-spacing: inherit;
   cursor: pointer;
-  transition:
-    transform var(--t-press) var(--ease-out),
-    background-color var(--t-hover) var(--ease-out);
+  transition: transform var(--t-press) var(--ease-out);
 }
 .st-cta-submit:active {
   transform: scale(0.97);
-}
-@media (hover: hover) and (pointer: fine) {
-  .st-cta-submit:hover {
-    background: #fff04d;
-  }
 }
 .st-cta-note {
   margin-top: 16px;
@@ -626,7 +633,7 @@
   color: var(--muted);
 }
 
-/* 7. Footer: the mark built large. */
+/* ---- Footer: the mark built large ---- */
 .st-footer {
   padding: 96px var(--gutter) 32px;
   background: var(--field-ink);
@@ -645,12 +652,17 @@
   align-items: flex-end;
   justify-content: center;
   overflow: hidden;
-  background: var(--on-field);
-  color: var(--field-ink);
-  font-family: var(--font-display), system-ui, sans-serif;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-display-stack);
   font-weight: 700;
   font-size: clamp(40px, 9vw, 168px);
   line-height: 0.78;
+}
+.st-mark-block:nth-child(2),
+.st-mark-block:nth-child(7) {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 .st-foot-links {
   display: grid;
@@ -680,7 +692,7 @@
 .st-credit {
   margin-top: 32px;
   font-size: var(--step-small);
-  color: var(--on-field-muted);
+  color: var(--on-field-muted, var(--on-field));
 }
 .st-foot-last {
   margin-top: 40px;
@@ -690,66 +702,82 @@
   font-size: var(--step-small);
 }
 
-/* Tablet and phone */
+/* ---- Tablet and phone ---- */
 @media (max-width: 899px) {
   .st-nav-links {
-    display: none;
+    gap: 20px;
   }
-  .st-stages {
+  .st-test-pair {
     grid-template-columns: 1fr;
   }
-  .st-stages-left {
-    padding-top: 96px;
+  .st-live-row {
+    grid-template-columns: 1fr 1fr;
   }
-  .st-test {
-    grid-template-columns: 1fr;
-    grid-template-areas: 'stage' 'list';
-    padding-top: 96px;
-  }
-  .st-disc {
-    width: min(92vw, 520px);
-  }
-  .st-test-fact {
-    align-self: end;
-    justify-self: start;
-    text-align: left;
-    position: relative;
-    z-index: 2;
-    display: none;
-  }
-  .st-sofar {
-    grid-template-columns: 1fr;
-    row-gap: 16px;
-  }
-  .st-sofar-title {
-    grid-row: 1;
-    grid-column: 1;
-  }
-  .st-tile {
-    grid-row: auto;
-    grid-column: 1 !important;
-    height: auto !important;
-    min-height: 200px;
-  }
-  .st-sofar-meta {
-    grid-row: auto;
+  .st-live-fig:first-child {
+    grid-column: 1 / -1;
   }
   .st-room {
     height: 240vh;
   }
 }
 
+@media (max-width: 767px) {
+  .st-nav-links a[href^='#'] {
+    display: none;
+  }
+  .st-why-row {
+    grid-template-columns: 1fr;
+  }
+  .st-why-item,
+  .st-why-item:first-child {
+    padding: 20px 0;
+  }
+  .st-why-item + .st-why-item {
+    border-left: 0;
+    border-top: 1px solid var(--st-line);
+  }
+  .st-stack-block {
+    grid-template-columns: 1fr;
+  }
+  .st-stack-block .st-flagcard {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: stretch;
+    width: 100%;
+  }
+  .st-test {
+    padding-top: 112px;
+  }
+  .st-test-arm {
+    padding: 20px;
+  }
+  .st-panel-table thead {
+    display: none;
+  }
+  .st-panel-table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--st-line);
+  }
+  .st-panel-table th,
+  .st-panel-table td {
+    padding: 0;
+    border: 0;
+  }
+  .st-panel-table tbody th {
+    width: auto;
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 640px) {
-  .st-folder {
-    left: 4vw;
-    width: 92vw;
-    top: calc(var(--i) * 24px + 24px);
+  .st-nav {
+    gap: 16px;
   }
-  .st-folder:not(.st-folder--front) .st-tab {
-    display: none;
-  }
-  .st-nav-play {
-    display: none;
+  .st-main > .st-hero {
+    padding-top: 96px;
   }
   .st-foot-links {
     grid-template-columns: 1fr;
@@ -760,5 +788,12 @@
   }
   .st-cta-input {
     width: 5.2em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-progress-fill,
+  .st-step {
+    transition: none;
   }
 }

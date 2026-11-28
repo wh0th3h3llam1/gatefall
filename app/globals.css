@@ -10,7 +10,7 @@
   --gutter: clamp(16px, 2.2vw, 32px);
   --fork-clip: polygon(0 0, 100% 0, calc(100% - var(--notch)) 50%, 100% 100%, 0 100%);
   --corner-cut: polygon(0 0, calc(100% - var(--notch)) 0, 100% var(--notch), 100% 100%, 0 100%);
-  color-scheme: light;
+  color-scheme: dark; /* M7: the site is dark only */
 }
 
 *,

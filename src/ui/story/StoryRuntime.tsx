@@ -6,7 +6,7 @@
 //   from the [data-story-section] chapters (data-station / data-station-to)
 // - A's reveal() for section entrances
 // - sceneStore.mode = 'story'; attract while the hero or How it works is in view
-// - nav ink follows data-ink; `covered` pauses the canvas behind opaque chapters
+// - `covered` pauses the canvas while opaque chapters ([data-opaque]) fill the viewport
 import { createRef, useEffect, useLayoutEffect, useMemo } from 'react';
 import { startLoop } from '../../game/loop';
 import { initGameStore } from '../../game/store';
@@ -44,15 +44,9 @@ export function StoryRuntime() {
     const stopReveal = reveal(main);
     const stopRevealFoot = reveal(document.querySelector('footer'));
 
-    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-ink]:not([data-nav])'));
-    const nav = document.querySelector<HTMLElement>('[data-nav]');
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-story-block]'));
     const update = () => {
       const vh = window.innerHeight;
-      const underNav = sections.find((s) => {
-        const r = s.getBoundingClientRect();
-        return r.top <= 40 && r.bottom > 40;
-      });
-      if (nav && underNav && nav.dataset.ink !== underNav.dataset.ink) nav.dataset.ink = underNav.dataset.ink;
       let attract = false;
       let covered = true;
       for (const s of sections) {
