@@ -43,3 +43,21 @@ GPU-synced (`gl.readPixels` after each synchronous frame), 300 frames, 1440×900
 | towers, low (1280×720) | 54 | 3.1 | 3.8 | 0 |
 
 Real 10 s Performance traces (production build, real GPU) are in `docs/proof/perf/`.
+
+## M7: graphite + signal orange (Fri Nov 27)
+Headless Edge screenshots (`Page.captureScreenshot`, so DOM labels are included), 1440×900, dev build:
+`m7-story-hero-1440.png` (B's real `/` page with the retinted Stage; B's chapter tabs are still the M1 green there),
+`m7-gate-harness-1440.png`, `m7-lab-shipped-harness-1440.png` (sim fixture + stub engine: **simulated**),
+`m7-lab-low-harness-1440.png` (low tier).
+Camera checks (scripted, dev): one station change settles to 95 % in 0.71 s and 99 % in 1.0 s; a run of 7 changes at
+150 ms intervals has no stall or jump (largest per-frame speed change 7.7 m/s at 62 m/s, smooth deceleration).
+pinStages on a harness section: stages 0→1→2→3 forward, a jump to 42 % snaps to stage 1, storyProgress frozen
+while pinned, scroll drives the camera again after release. Reduced motion: 1-frame cut plus a 200 ms crossfade.
+
+### M7 stage sequence (STAGE_STATIONS gate → split → towers → lever)
+New towers and lever poses: towers is a 3/4 view from behind-right with both labels, the cams and the lever in frame;
+lever keeps both towers behind it. The Lab lift is faster (smoothTime 0.16, about 0.5 s), so the room is mostly up
+~400 ms into the split → towers orbit and its labels land at ~550 ms; the camera settles by ~1 s.
+`m7-split-to-towers-filmstrip.jpg`: frames at 0/120/250/400/550/750/1000/1500 ms, picked by timestamp from a
+`Page.startScreencast` stream (frame-accurate). `m7-stage-towers.jpg`, `m7-stage-lever.jpg`: the settled frames
+(480 px wide, screencast size). Harness with sim data: **simulated**.

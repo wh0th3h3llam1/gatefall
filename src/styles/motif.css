@@ -5,7 +5,8 @@
 .btn-fork {
   --btn-bg: var(--accent);
   --btn-ink: var(--accent-ink);
-  --btn-bg-hover: #ffe92e;
+  --btn-bg-hover: var(--accent-hover);
+  --btn-ring: var(--accent-ink); /* an accent ring would vanish on the orange fill */
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -43,21 +44,23 @@
   transform: none;
 }
 /* clip-path clips outlines and drop-shadows, so the focus ring is an inset ring inside the shape:
-   3px, ink on yellow and ground, accent on ink. The notch stays intact. */
+   3px, accent on the dark fills, accent-ink on the orange one. The notch stays intact. */
 .btn-fork:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 var(--focus-ring) var(--btn-ring, var(--ink));
+  box-shadow: inset 0 0 0 var(--focus-ring) var(--btn-ring, var(--accent));
 }
+/* secondary: a raised graphite panel (the M1 name; there is no light button any more) */
 .btn-fork--ink {
-  --btn-bg: var(--ink);
-  --btn-ink: var(--on-field);
-  --btn-bg-hover: var(--mid);
+  --btn-bg: var(--surface);
+  --btn-ink: var(--ink);
+  --btn-bg-hover: var(--line);
   --btn-ring: var(--accent);
 }
 .btn-fork--ground {
   --btn-bg: var(--ground);
   --btn-ink: var(--ink);
-  --btn-bg-hover: #ffffff;
+  --btn-bg-hover: var(--surface);
+  --btn-ring: var(--accent);
 }
 .btn-fork--small {
   min-height: 36px;
@@ -164,7 +167,8 @@
   transform: translate(-50%, calc(-100% - 8px));
   min-width: 132px;
   padding: 8px 12px 9px;
-  background: var(--ground);
+  background: var(--surface);
+  border-top: 3px solid var(--control); /* the control arm's grey */
   color: var(--ink);
   font-family: var(--font-text-stack);
   font-size: var(--step-small);
@@ -189,6 +193,11 @@
 }
 .lab-tower-label[data-variant="near_miss"] {
   background: var(--accent);
+  border-top-color: var(--accent);
+  color: var(--accent-ink);
+}
+.lab-tower-label[data-variant="near_miss"] .lab-tower-label__k {
+  color: var(--accent-ink);
 }
 .lab-tower-label[data-shipped="true"]::after {
   content: "shipped";

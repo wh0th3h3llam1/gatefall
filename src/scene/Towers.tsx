@@ -1,7 +1,7 @@
 'use client';
 // Lab towers. Owner: Agent A. UI_SPEC §2.3.
 // Two glass towers, one marble per enrolled player (capped at 400, then k = ceil(n/400) players per marble),
-// hex-packed. Converted players are yellow, the rest enamel white. New marbles drop in (300 ms, ease-out)
+// hex-packed. Converted players are orange (accent), the rest control grey. New marbles drop in (300 ms, ease-out)
 // only when the counts increase. Labels are fixed-size DOM through drei <Html>, class `lab-tower-label`.
 //
 // Draw calls: both towers share one plinth mesh (per-vertex colour, so the winner can turn accent), one glass
@@ -79,8 +79,8 @@ export function towerRimParts(xs: number[]): Part[] {
   return xs.map((x) => placed(new TorusGeometry(TOWER_R_OUT, 0.016, 10, 64), [x, TOWER_H, 0], [Math.PI / 2, 0, 0]));
 }
 
-const YELLOW = new Color(COLORS.accent);
-const WHITE = new Color(COLORS.enamelMarble);
+const YELLOW = new Color(COLORS.accent); // converted (replayed)
+const WHITE = new Color(COLORS.control); // enrolled, not converted
 const tmpC = new Color();
 const m4 = new Matrix4();
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);

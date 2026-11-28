@@ -46,7 +46,8 @@ export function Lever3D({ position, q }: { position: [number, number, number]; q
     <group position={position}>
       {/* plinth, quadrant and hub are merged into LabRoom's static meshes (leverStaticParts) */}
       <group ref={arm} position={[0, 0.74, 0.3]}>
-        <mesh position={[0, 0.34, 0]} material={m.brass}>
+        {/* the lever is orange: the ship moment's colour */}
+        <mesh position={[0, 0.34, 0]} material={m.accentEnamel}>
           <cylinderGeometry args={[0.028, 0.034, 0.68, 16]} />
         </mesh>
         <mesh position={[0, 0.72, 0]} material={m.accentEnamel}>

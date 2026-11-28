@@ -63,7 +63,7 @@ function useLift() {
     const st = useSceneStore.getState();
     const want = st.mode === 'lab' || rigState.station === 'towers' || rigState.station === 'lever' ? 0 : SUNK;
     if (st.reducedMotion) g.current.position.y = want;
-    else easing.damp(g.current.position, 'y', want, 0.32, Math.min(0.05, dt));
+    else easing.damp(g.current.position, 'y', want, 0.16, Math.min(0.05, dt)); // ~0.5 s: up well before the camera settles
     const y = g.current.position.y;
     // Warm-up: the first frames draw the sunk room (under the disc) so its shaders and the transmission
     // target compile during the canvas fade-in, not mid-scroll when the room first rises.

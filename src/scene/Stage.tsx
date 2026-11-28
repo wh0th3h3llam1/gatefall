@@ -12,7 +12,7 @@ import { useReducedMotion } from '@/motion/useReducedMotion';
 import { startAttract, useSceneStore } from './deps';
 import { CameraRig, PLAY_POSE, rigState } from './cameraRig';
 import { LabRoom } from './LabRoom';
-import { DiscShadow, KeyLight, StudioEnvironment } from './lighting';
+import { DiscShadow, FOG, KeyLight, StudioEnvironment } from './lighting';
 import { Machine } from './Machine';
 import { Marbles } from './Marbles';
 import { DPR, forcedTier, initialQuality, setQuality } from './quality';
@@ -190,6 +190,7 @@ export function Stage({ mode, covered = false, className }: StageProps) {
           flipflops={3}
           onFallback={() => !forcedTier() && setQuality('low')}
         />
+        <fog attach="fog" args={[FOG.color, FOG.near, FOG.far]} />
         <Suspense fallback={null}>
           <StudioEnvironment />
           <KeyLight q={quality} />
