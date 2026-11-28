@@ -81,7 +81,7 @@ test.describe('How it works', () => {
     await page.locator('[data-testid=stage-list] button', { hasText: 'The metric' }).click();
     await expect(current(page)).toHaveText('The metric', { timeout: 5_000 });
     await expect(page.getByTestId('flagsmith-card')).toContainText('trackEvent("replay")');
-    await expect.poll(() => page.evaluate(() => (window as unknown as { __gf?: { scene?: { station?: string } } }).__gf?.scene?.station)).toBe('gate');
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __gf?: { scene?: { station?: string } } }).__gf?.scene?.station)).toBe('split'); // STAGE_STATIONS: metric → split
     await page.locator('[data-testid=stage-list] button', { hasText: 'The ship' }).click();
     await expect(current(page)).toHaveText('The ship', { timeout: 5_000 });
     await expect(page.getByTestId('flagsmith-card')).toContainText('rollout_decision');

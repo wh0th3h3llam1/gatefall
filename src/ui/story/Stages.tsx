@@ -3,15 +3,17 @@
 // How it works (M7). Desktop: the section pins (pinStages) and scrolling walks four stages; each
 // stage moves the camera (sceneStore.station) and swaps the plain explanation and the real Flagsmith
 // call. Reduced motion or < 768 px: no pin, the four stages stack as plain blocks.
-// The section holds storyProgress at "gate" (data-station-to="gate") so the station drives the camera.
+// Stages map to STAGE_STATIONS (flag → gate, metric → split, split → towers, ship → lever). The section
+// holds storyProgress at "gate" (data-station-to="gate") so the station drives the camera while pinned.
 import { useLenis } from 'lenis/react';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { PublicConfig } from '../../contracts/api';
-import { SLIDER_STATIONS } from '../../contracts/stations';
+import { STAGE_STATIONS } from '../../contracts/stations';
 import { useReducedMotion } from '../../motion/useReducedMotion';
 import { sceneActions } from '../../state/sceneStore';
 import { getConfig } from '../api';
-import { pinStages } from './pinStages';
+// A's helper: swap to '@/motion/pinStages' when A's M7 merges (same exports)
+import { pinStages, stageScrollY } from './pinStages';
 
 export const STAGES = [
   { name: 'The flag', text: 'One flag, end_screen, holds two end screens: a plain scorecard, or a replay of the marble you almost saved.' },
@@ -108,7 +110,7 @@ export function Stages() {
     if (!pinned || !el) return;
     return pinStages(el, STAGES.length, (i) => {
       setStage(i);
-      sceneActions.setStation(SLIDER_STATIONS[i]);
+      sceneActions.setStation(STAGE_STATIONS[i]);
     });
   }, [pinned]);
 
@@ -121,7 +123,7 @@ export function Stages() {
           if (!e.isIntersecting) continue;
           const i = Number((e.target as HTMLElement).dataset.i);
           setStage(i);
-          sceneActions.setStation(SLIDER_STATIONS[i]);
+          sceneActions.setStation(STAGE_STATIONS[i]);
         }
       },
       { rootMargin: '-45% 0px -45% 0px' },
@@ -134,9 +136,9 @@ export function Stages() {
     (i: number) => {
       let y: number;
       if (pinned) {
-        const spacer = pinRef.current?.parentElement;
-        if (!spacer) return;
-        y = spacer.getBoundingClientRect().top + window.scrollY + i * window.innerHeight;
+        const el = pinRef.current;
+        if (!el) return;
+        y = stageScrollY(el, STAGES.length, i);
       } else {
         const b = blocks.current[i];
         if (!b) return;
