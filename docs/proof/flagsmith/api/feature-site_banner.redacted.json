@@ -1,0 +1,38 @@
+{
+  "method": "POST",
+  "path": "/projects/56445/features/",
+  "status": 201,
+  "ms": 1303,
+  "requestBody": {
+    "name": "site_banner",
+    "type": "STANDARD",
+    "default_enabled": false,
+    "initial_value": "",
+    "description": "GATEFALL: remote-config notice at the top of the page. Shown when enabled and the value is not empty."
+  },
+  "body": {
+    "id": 307852,
+    "name": "site_banner",
+    "type": "STANDARD",
+    "default_enabled": false,
+    "initial_value": "",
+    "created_date": "2026-11-28T05:55:38.018110Z",
+    "description": "GATEFALL: remote-config notice at the top of the page. Shown when enabled and the value is not empty.",
+    "tags": [],
+    "multivariate_options": [],
+    "is_archived": false,
+    "owners": [],
+    "group_owners": [],
+    "uuid": "0a9e4d76-d27a-4adc-9774-7e78180b380c",
+    "project": 56445,
+    "environment_feature_state": null,
+    "segment_feature_state": null,
+    "num_segment_overrides": 0,
+    "num_identity_overrides": null,
+    "is_num_identity_overrides_complete": true,
+    "is_server_key_only": false,
+    "last_modified_in_any_environment": null,
+    "last_modified_in_current_environment": null,
+    "metadata": []
+  }
+}

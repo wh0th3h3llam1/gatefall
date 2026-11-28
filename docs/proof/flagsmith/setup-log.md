@@ -20,6 +20,10 @@ Run by the Lead on **Wed Nov 25 21:50–21:55 PT (Nov 26 05:50–05:55 UTC)** ag
 | 14 | `GET …/experiments/543/results/` and `/exposures/` | 200 | `{"results": null}` / `{"exposures": null}` (not computed yet) | — |
 | 15 | `POST …/543/results/refresh/` and `/exposures/refresh/` | **202** | async; empty body | `refresh-DEV.redacted.json` |
 | 16 | Vercel production deploy (https://gatefall.vercel.app), then `POST …/experiments/545/start/` (Fri Nov 27 20:34:20 UTC) | 200 | **prod 545 running**. The live `/api/lab/results?source=real` reports `running` after a refresh (202). | `start-REAL.redacted.json` |
+| 17 | `POST /projects/56445/features/` `demo_mode` STANDARD, `default_enabled: true`, no value (Fri Nov 27, M7, `scripts/create-remote-flags.ts --yes`) | 201 | feature **307851**: shows the "Run the demo" button | `feature-demo_mode.redacted.json` |
+| 18 | `POST /projects/56445/features/` `site_banner` STANDARD, `default_enabled: false`, `initial_value: ""` | 201 | feature **307852**: page-top notice (remote config) | `feature-site_banner.redacted.json` |
+| 19 | `POST /projects/56445/features/` `demo_speed` STANDARD, `default_enabled: true`, `initial_value: "1"` | 201 | feature **307853**: demo-only marble speed (remote config, clamped 0.5 to 3 in `remote.ts`) | `feature-demo_speed.redacted.json` |
+| 20 | `GET edge…/flags/` with each env's client key | 200 | production, simulation, development all serve `demo_mode=true/null`, `site_banner=false/""`, `demo_speed=true/1` (the API returns `1` as a number) | n/a |
 
 ## API shapes that differ from the OpenAPI (mapper must handle them)
 - `results/` returns `{"results": null}` before computation, wrapped in a `results` key, not the bare `ExperimentResults` object.

@@ -2,6 +2,10 @@
 import { z } from 'zod';
 
 export const DataSourceSchema = z.enum(['real', 'sim']);
+// M7: the results route also serves 'dev' (development env, read only) for the Run-the-demo mode.
+// Ship and refresh keep DataSourceSchema, so they still reject 'dev'.
+export const LabSourceSchema = z.enum(['real', 'sim', 'dev']);
+export type LabSource = z.infer<typeof LabSourceSchema>;
 export const EnvLabelSchema = z.enum(['production', 'simulation', 'development']);
 export const VariantKeySchema = z.enum(['control', 'near_miss']);
 
@@ -76,6 +80,9 @@ export const LabResultsSchema = z.object({
     .optional(),
 });
 export type LabResults = z.infer<typeof LabResultsSchema>;
+// What GET /api/lab/results returns: LabResults, plus source 'dev' (M7 demo). The Lab keeps LabResults.
+export const LabResultsResponseSchema = LabResultsSchema.extend({ source: LabSourceSchema });
+export type LabResultsResponse = z.infer<typeof LabResultsResponseSchema>;
 
 export const RefreshResultSchema = z.object({
   ok: z.boolean(),

@@ -1,10 +1,20 @@
 import 'server-only';
-import type { LabResults } from '@/contracts/api';
-import type { DataSource } from '@/contracts/types';
+import type { LabResultsResponse as LabResults, LabSource } from '@/contracts/api';
 import { RESULTS_REVALIDATE_S, resultsTag } from './cache';
 import { sourceConfig } from './env';
 import { codeForStatus, redactPath, upstreamMessage } from './errors';
-import { getExperiment, getExposures, getResults, mapExperiment, mapExposures, mapResults, type AdminCall } from './flagsmith';
+import { getExperiment, getExposures, getResults, mapExperiment, mapExposures, mapResults, refreshResults, type AdminCall } from './flagsmith';
+
+// M7 'dev' source (Run the demo): read only. Results only recompute after a refresh, so the dev source
+// asks Flagsmith for one at most every 5 minutes (its own limit), fire and forget. No complete, ever.
+const DEV_REFRESH_MS = 5 * 60_000;
+let devRefreshAt = 0;
+function maybeRefreshDev(envKey: string, experimentId: number) {
+  if (Date.now() - devRefreshAt < DEV_REFRESH_MS) return;
+  devRefreshAt = Date.now();
+  refreshResults(envKey, experimentId).catch(() => {});
+}
+const tagFor = (source: LabSource) => (source === 'dev' ? 'results-dev' : resultsTag(source));
 
 const ok = (c: AdminCall) => c.status >= 200 && c.status < 300;
 const upstreamOf = (c: AdminCall) => ({ method: 'GET' as const, path: redactPath(c.path), status: c.status, ms: c.ms });
@@ -18,7 +28,7 @@ const isoFrom = (date: string | null) => {
  * Upstream GETs go through the Next Data Cache for 60 s under tag `results-<source>`; only 200s are stored.
  * Returns the HTTP status to use: 502 only when the experiment call itself fails.
  */
-export async function loadLabResults(source: DataSource): Promise<{ status: number; body: LabResults }> {
+export async function loadLabResults(source: LabSource): Promise<{ status: number; body: LabResults }> {
   const cfg = sourceConfig(source);
   if (!cfg) {
     return {
@@ -35,7 +45,8 @@ export async function loadLabResults(source: DataSource): Promise<{ status: numb
     };
   }
 
-  const opts = { revalidate: RESULTS_REVALIDATE_S, tags: [resultsTag(source)] };
+  if (source === 'dev') maybeRefreshDev(cfg.envKey, cfg.experimentId);
+  const opts = { revalidate: RESULTS_REVALIDATE_S, tags: [tagFor(source)] };
   const [e, r] = await Promise.allSettled([
     getExperiment(cfg.envKey, cfg.experimentId, opts),
     getResults(cfg.envKey, cfg.experimentId, opts),

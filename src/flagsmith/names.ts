@@ -20,3 +20,8 @@ export const HYPOTHESIS =
 
 // Not a metric event. Sent only by scripts/verify-live.ts in production, so a probe never converts.
 export const EV_QA_PROBE = 'qa_probe';
+
+// M7 remote control (project features, all environments). Read with skipAnalytics: never an exposure.
+export const FLAG_DEMO_MODE = 'demo_mode'; // standard flag: shows the "Run the demo" button
+export const FLAG_SITE_BANNER = 'site_banner'; // remote config string: page-top notice when enabled + non-empty
+export const FLAG_DEMO_SPEED = 'demo_speed'; // remote config number: demo-only marble speed, clamped 0.5..3
