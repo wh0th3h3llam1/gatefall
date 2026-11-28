@@ -1,0 +1,38 @@
+{
+  "method": "POST",
+  "path": "/projects/56445/features/",
+  "status": 201,
+  "ms": 554,
+  "requestBody": {
+    "name": "demo_speed",
+    "type": "STANDARD",
+    "default_enabled": true,
+    "initial_value": "1",
+    "description": "GATEFALL: marble speed multiplier for the demo only (clamped 0.5 to 3). Never affects real runs."
+  },
+  "body": {
+    "id": 307853,
+    "name": "demo_speed",
+    "type": "STANDARD",
+    "default_enabled": true,
+    "initial_value": "1",
+    "created_date": "2026-11-28T05:55:39.235698Z",
+    "description": "GATEFALL: marble speed multiplier for the demo only (clamped 0.5 to 3). Never affects real runs.",
+    "tags": [],
+    "multivariate_options": [],
+    "is_archived": false,
+    "owners": [],
+    "group_owners": [],
+    "uuid": "a208fb7d-8b98-4acd-8585-9559d80ef18a",
+    "project": 56445,
+    "environment_feature_state": null,
+    "segment_feature_state": null,
+    "num_segment_overrides": 0,
+    "num_identity_overrides": null,
+    "is_num_identity_overrides_complete": true,
+    "is_server_key_only": false,
+    "last_modified_in_any_environment": null,
+    "last_modified_in_current_environment": null,
+    "metadata": []
+  }
+}

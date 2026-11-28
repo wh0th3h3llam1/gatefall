@@ -1,0 +1,37 @@
+{
+  "method": "POST",
+  "path": "/projects/56445/features/",
+  "status": 201,
+  "ms": 1699,
+  "requestBody": {
+    "name": "demo_mode",
+    "type": "STANDARD",
+    "default_enabled": true,
+    "description": "GATEFALL: shows or hides the Run the demo button. Flag only, no value."
+  },
+  "body": {
+    "id": 307851,
+    "name": "demo_mode",
+    "type": "STANDARD",
+    "default_enabled": true,
+    "initial_value": null,
+    "created_date": "2026-11-28T05:55:35.766152Z",
+    "description": "GATEFALL: shows or hides the Run the demo button. Flag only, no value.",
+    "tags": [],
+    "multivariate_options": [],
+    "is_archived": false,
+    "owners": [],
+    "group_owners": [],
+    "uuid": "e6bccb6a-5cd6-4aab-ab77-43fb8b3d2f8a",
+    "project": 56445,
+    "environment_feature_state": null,
+    "segment_feature_state": null,
+    "num_segment_overrides": 0,
+    "num_identity_overrides": null,
+    "is_num_identity_overrides_complete": true,
+    "is_server_key_only": false,
+    "last_modified_in_any_environment": null,
+    "last_modified_in_current_environment": null,
+    "metadata": []
+  }
+}
