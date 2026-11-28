@@ -12,8 +12,8 @@ import { STAGE_STATIONS } from '../../contracts/stations';
 import { useReducedMotion } from '../../motion/useReducedMotion';
 import { sceneActions } from '../../state/sceneStore';
 import { getConfig } from '../api';
-// A's helper: swap to '@/motion/pinStages' when A's M7 merges (same exports)
-import { pinStages, stageScrollY } from './pinStages';
+// A's helper (src/motion/pinStages.ts)
+import { pinStages, stageScrollY } from '@/motion/pinStages';
 
 export const STAGES = [
   { name: 'The flag', text: 'One flag, end_screen, holds two end screens: a plain scorecard, or a replay of the marble you almost saved.' },

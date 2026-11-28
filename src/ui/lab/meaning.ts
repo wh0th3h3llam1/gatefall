@@ -10,12 +10,12 @@ export const fmtPct0 = (x: number) => pct0.format(x * 100);
 export const fmtPct1 = (x: number) => pct1.format(x * 100);
 export const fmtInt = (x: number) => int.format(x);
 
-export function primaryOf(r: LabResults | null | undefined) {
+export function primaryOf(r: Omit<LabResults, 'source'> | null | undefined) {
   return r?.results?.metrics.find((m) => m.role === 'primary') ?? null;
 }
 
 /** Players per arm: from the primary metric when computed, else from exposures. */
-export function armCounts(r: LabResults | null | undefined): { control: number; near_miss: number } {
+export function armCounts(r: Omit<LabResults, 'source'> | null | undefined): { control: number; near_miss: number } {
   const m = primaryOf(r);
   if (m) {
     const c = m.variants.find((v) => v.key === 'control')?.n ?? 0;
@@ -34,7 +34,7 @@ function invert(l: number): number {
   return 1 / (1 + l) - 1;
 }
 
-export function whatThisMeans(r: LabResults | null | undefined): string {
+export function whatThisMeans(r: Omit<LabResults, 'source'> | null | undefined): string {
   const m = primaryOf(r);
   const n = armCounts(r);
   let s: string;
