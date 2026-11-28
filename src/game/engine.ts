@@ -59,6 +59,24 @@ interface LiveMarble {
   doneB: boolean;
 }
 
+/** The demo bot (/play?demo=1): plays a live run with good but imperfect timing.
+ *  Its choices use their own PRNG, so the run's marbles match resimulate(log) exactly. */
+export interface BotOptions {
+  seed: number;
+  /** chance that a needed flip comes late, just after the marble crossed (default 0.14) */
+  lateRate?: number;
+}
+
+interface BotState {
+  rand: () => number;
+  lateRate: number;
+  lates: number;
+  pending: { gate: GateId; to: GateState; at: number }[];
+}
+
+/** No late flip by this time: the next marble that needs one gets it late. */
+const BOT_FORCE_LATE_T = 16;
+
 interface SimHooks {
   onBinned?: (id: number, bin: BinId, correct: boolean) => void;
   onAutoFlip?: (gate: GateId, to: GateState, t: number) => void;
@@ -87,11 +105,35 @@ class Sim {
   /** after the run ends: marbles roll on into bins, nothing is scored or recorded */
   draining = false;
   hooks: SimHooks;
+  bot: BotState | null = null;
 
-  constructor(seed: number, kind: SimKind, hooks: SimHooks = {}) {
+  constructor(seed: number, kind: SimKind, hooks: SimHooks = {}, bot?: BotOptions) {
     this.rand = mulberry32(seed);
     this.kind = kind;
     this.hooks = hooks;
+    if (bot) this.bot = { rand: mulberry32(bot.seed >>> 0), lateRate: bot.lateRate ?? 0.14, lates: 0, pending: [] };
+  }
+
+  private autoFlip(gate: GateId, to: GateState): void {
+    if (this.gates[gate] === to) return;
+    this.flip(gate, to);
+    this.hooks.onAutoFlip?.(gate, to, this.t);
+  }
+
+  /** Attract mode keeps its 82% plan; the bot sets a gate the wrong way only 4% of the time. */
+  private botOk(planned: boolean): boolean {
+    return this.bot ? this.bot.rand() >= 0.04 : planned;
+  }
+
+  /** The bot: a needed flip that comes late, landing 60–360 ms after the marble crosses. */
+  private botLate(gate: GateId, need: GateState, tta: number): boolean {
+    const b = this.bot;
+    if (!b || this.gates[gate] === need) return false;
+    const forced = b.lates === 0 && this.t >= BOT_FORCE_LATE_T;
+    if (!forced && b.rand() >= b.lateRate) return false;
+    b.lates++;
+    b.pending.push({ gate, to: need, at: this.t + tta + 0.06 + b.rand() * 0.3 });
+    return true;
   }
 
   flip(gate: GateId, to: GateState): void {
@@ -138,22 +180,16 @@ class Sim {
       if (tta <= m.leadA) {
         m.doneA = true;
         const need = neededState(m.rec.color, 'A')!;
-        const to: GateState = m.okA ? need : need === 'left' ? 'right' : 'left';
-        if (this.gates.A !== to) {
-          this.flip('A', to);
-          this.hooks.onAutoFlip?.('A', to, this.t);
-        }
+        if (this.botLate('A', need, tta)) return;
+        this.autoFlip('A', this.botOk(m.okA) ? need : need === 'left' ? 'right' : 'left');
       }
     } else if (m.seg === 'A_right' && !m.doneB) {
       const ttb = (PATHS.A_right.length - m.s) / m.v;
       const need = neededState(m.rec.color, 'B');
       if (ttb <= m.leadB && need) {
         m.doneB = true;
-        const to: GateState = m.okB ? need : need === 'left' ? 'right' : 'left';
-        if (this.gates.B !== to) {
-          this.flip('B', to);
-          this.hooks.onAutoFlip?.('B', to, this.t);
-        }
+        if (this.botLate('B', need, ttb)) return;
+        this.autoFlip('B', this.botOk(m.okB) ? need : need === 'left' ? 'right' : 'left');
       }
     }
   }
@@ -161,6 +197,17 @@ class Sim {
   /** Advances exactly one STEP. */
   step(): void {
     const t = this.t;
+    // The bot flips first, as a player's flips land between steps: a re-simulation applies the
+    // logged flips before the step, and the spawn colour depends on the gates.
+    if (this.bot && !this.draining) {
+      const b = this.bot;
+      if (b.pending.some((p) => p.at <= t)) {
+        const due = b.pending.filter((p) => p.at <= t);
+        b.pending = b.pending.filter((p) => p.at > t);
+        for (const p of due) this.autoFlip(p.gate, p.to);
+      }
+      for (const m of this.active) this.autoPlay(m);
+    }
     if (this.spawning()) {
       if (t >= this.nextSpawn) {
         this.spawn();
@@ -313,7 +360,8 @@ export interface Engine {
   readonly log: RunLog | null;
   /** 0..1 progress through the current replay window, and how many loops finished */
   readonly replayState: { progress: number; loop: number; holding: boolean } | null;
-  start(opts?: { runIndex?: number }): void;
+  /** `bot`: the demo bot plays this run (its flips are logged like a player's) */
+  start(opts?: { runIndex?: number; bot?: BotOptions }): void;
   stop(): void;
   pause(): void;
   resume(): void;
@@ -489,7 +537,7 @@ export function createEngine(seed: number): Engine {
 
     start(opts) {
       runIndex = opts?.runIndex ?? runIndex;
-      live = new Sim(mixSeed(seed, runIndex), 'run', hooks);
+      live = new Sim(mixSeed(seed, runIndex), 'run', hooks, opts?.bot);
       result = null;
       rp = null;
       attract = null;

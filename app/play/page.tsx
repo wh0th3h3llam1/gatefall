@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { PlayScreen } from '@/ui/play/PlayScreen';
+import { Suspense } from 'react';
+import { PlayRoute } from '@/ui/play/PlayRoute';
 
 export const metadata: Metadata = {
   title: 'Play · gatefall',
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function Play() {
-  return <PlayScreen />;
+  return (
+    <Suspense fallback={<main id="main" className="pl-play on-field" />}>
+      <PlayRoute />
+    </Suspense>
+  );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-// So far: the live figures from Flagsmith's results API (source=real), fetched once the section
+// Live results: the figures from Flagsmith's results API (source=real), fetched once the section
 // comes into view, then every 60 s while visible.
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -12,7 +12,7 @@ import { useLabResults } from '../useLabResults';
 
 const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
 
-/** A figure; a word ("collecting") is set smaller so it fits the narrow tiles. */
+/** A figure; a word ("collecting") is set smaller so it fits. */
 function Figure({ value }: { value: string }) {
   const word = /[a-z]/i.test(value);
   // data-roll: A's rollFigures rolls the digits up once; the key remounts the node when the value changes
@@ -29,12 +29,15 @@ export function SoFar() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) {
-        setSeen(true);
-        io.disconnect();
-      }
-    }, { rootMargin: '200px' });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '200px' },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -56,29 +59,46 @@ export function SoFar() {
   const asOf = data?.results?.asOf ?? data?.fetchedAt ?? null;
 
   return (
-    <section ref={ref} id="so-far" className="st-sofar" data-ink="accent" data-opaque="true" data-story-section data-station="split" data-station-to="towers" aria-labelledby="sofar-title">
-      <div className="st-tile st-tile--1" data-reveal>
-        <Figure value={data ? fmtInt(n.control + n.near_miss) : '—'} />
-        <p className="st-tile-caption">players in the test</p>
-      </div>
-      <h2 id="sofar-title" className="st-sofar-title">
-        so far
+    <section
+      ref={ref}
+      id="live-results"
+      className="st-live"
+      data-story-block
+      data-opaque="true"
+      data-story-section
+      data-station="split"
+      data-station-to="towers"
+      aria-labelledby="live-title"
+    >
+      <h2 id="live-title" className="st-section-title">
+        Live results
       </h2>
-      <div className="st-tile st-tile--2" data-reveal>
-        <Figure value={data ? rate('control') : '—'} />
-        <p className="st-tile-caption">replayed after a scorecard</p>
+      <div className="st-live-row">
+        <div className="st-live-fig" data-reveal>
+          <Figure value={data ? fmtInt(n.control + n.near_miss) : '–'} />
+          <p className="st-live-cap">players in the test</p>
+        </div>
+        <div className="st-live-fig" data-arm="control" data-reveal>
+          <Figure value={data ? rate('control') : '–'} />
+          <p className="st-live-cap">played again after the scorecard</p>
+        </div>
+        <div className="st-live-fig" data-arm="variant" data-reveal>
+          <Figure value={data ? rate('near_miss') : '–'} />
+          <p className="st-live-cap">played again after the near miss</p>
+        </div>
       </div>
-      <div className="st-tile st-tile--3" data-reveal>
-        <Figure value={data ? rate('near_miss') : '—'} />
-        <p className="st-tile-caption">replayed after a near miss</p>
-      </div>
-      <p className="st-sofar-meta">
-        {asOf ? <>As of <time dateTime={asOf}>{time.format(new Date(asOf))}</time> · </> : null}
-        from Flagsmith’s results API ·{' '}
+      <p className="st-live-meta">
+        {asOf ? (
+          <>
+            As of <time dateTime={asOf}>{time.format(new Date(asOf))}</time>, from Flagsmith’s results API.{' '}
+          </>
+        ) : (
+          <>From Flagsmith’s results API. </>
+        )}
         <Link href="/lab" className="link">
           Open the lab
         </Link>
-        {error ? <span className="st-sofar-error"> Flagsmith didn’t answer. Showing the last result we have.</span> : null}
+        {error ? <span className="st-live-error"> Flagsmith didn’t answer. Showing the last result we have.</span> : null}
       </p>
     </section>
   );

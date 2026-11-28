@@ -1,0 +1,305 @@
+/* /play?demo=1. Tokens only (A's palette). Prefix dm-. */
+
+.dm-play {
+  --dm-drawer-w: min(380px, 32vw);
+}
+
+/* Top bar: name, step, Pause and Skip, the fixed environment tag */
+.dm-bar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 8;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'name step actions'
+    'tag tag tag';
+  align-items: center;
+  column-gap: 24px;
+  row-gap: 4px;
+  padding: calc(12px + env(safe-area-inset-top)) var(--gutter) 12px;
+  padding-right: calc(var(--dm-drawer-w) + var(--gutter));
+  background: var(--field-ink);
+  color: var(--on-field);
+}
+.dm-bar-name {
+  grid-area: name;
+  font-family: var(--font-display-stack);
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+}
+.dm-bar-step {
+  grid-area: step;
+  font-weight: 600;
+  font-size: var(--step-lead);
+  line-height: 1.2;
+}
+.dm-bar-actions {
+  grid-area: actions;
+  display: flex;
+  gap: 8px;
+}
+.dm-bar-tag {
+  grid-area: tag;
+  font-size: var(--step-small);
+  color: var(--on-field-muted, var(--on-field));
+}
+.dm-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--t-hover) var(--ease-out), transform var(--t-press) var(--ease-out);
+}
+.dm-btn:active {
+  transform: scale(0.97);
+}
+.dm-btn[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.dm-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* The game HUD sits under the bar; the canvas leaves room for the drawer */
+.dm-play .pl-hud {
+  top: 84px;
+  right: var(--dm-drawer-w);
+}
+.dm-play .pl-canvas {
+  right: var(--dm-drawer-w);
+  width: auto;
+}
+.dm-play .pl-end {
+  right: var(--dm-drawer-w);
+}
+.dm-play .pl-caption {
+  left: 45%;
+}
+
+/* Drawer: "Flagsmith calls, as they happen" */
+.dm-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9;
+  width: var(--dm-drawer-w);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--ink);
+}
+.dm-drawer-title {
+  margin: 0;
+  padding: calc(18px + env(safe-area-inset-top)) 20px 12px;
+  font-size: var(--step-body);
+  font-weight: 600;
+}
+.dm-drawer-toggle {
+  all: unset;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  cursor: default;
+}
+.dm-drawer-toggle:focus-visible {
+  outline: var(--focus-ring) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
+}
+.dm-drawer-n {
+  color: var(--muted);
+}
+.dm-calls {
+  list-style: none;
+  margin: 0;
+  padding: 0 12px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dm-call {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'kind ms'
+    'code code'
+    'result result';
+  gap: 2px 12px;
+  padding: 10px 12px;
+  background: var(--ground);
+  animation: dm-call-in 240ms var(--ease-out) both;
+}
+.dm-call-kind {
+  grid-area: kind;
+  font-size: var(--step-small);
+  color: var(--muted);
+}
+.dm-call-ms {
+  grid-area: ms;
+  font-size: var(--step-small);
+  color: var(--muted);
+}
+.dm-call-code {
+  grid-area: code;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.dm-call-result {
+  grid-area: result;
+  font-size: var(--step-small);
+}
+.dm-call[data-ok='false'] .dm-call-result {
+  color: var(--signal);
+}
+@keyframes dm-call-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Results */
+.dm-results-wrap {
+  position: absolute;
+  inset: 0 var(--dm-drawer-w) 0 0;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  padding: 120px var(--gutter) 40px;
+}
+.dm-results {
+  width: min(560px, 100%);
+  padding: 32px;
+  background: var(--ground);
+  color: var(--ink);
+  animation: dm-call-in 320ms var(--ease-out) both;
+}
+.dm-results-title {
+  margin: 0 0 20px;
+  font-family: var(--font-display-stack);
+  font-size: clamp(28px, 3vw, 40px);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.dm-results-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 24px;
+}
+.dm-results-list dt {
+  font-size: var(--step-small);
+  color: var(--muted);
+}
+.dm-results-list dd {
+  margin: 4px 0 0;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1;
+}
+.dm-results-list .dm-variant {
+  color: var(--accent);
+}
+.dm-results-note {
+  margin: 20px 0 0;
+  font-size: var(--step-small);
+  color: var(--muted);
+}
+.dm-results-actions {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.dm-again {
+  background: none;
+  border: 0;
+  font: inherit;
+  min-height: 44px;
+  cursor: pointer;
+}
+.dm-results-loading {
+  font-size: var(--step-lead);
+}
+
+@media (max-width: 767px) {
+  .dm-play {
+    --dm-drawer-w: 0px;
+  }
+  .dm-bar {
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      'name actions'
+      'step step'
+      'tag tag';
+    padding-right: var(--gutter);
+  }
+  .dm-bar-actions {
+    justify-self: end;
+  }
+  .dm-play .pl-hud {
+    top: 132px;
+  }
+  /* bottom sheet: the title row shows; tap to open */
+  .dm-drawer {
+    top: auto;
+    left: 0;
+    width: auto;
+    max-height: 56px;
+    overflow: hidden;
+    padding-bottom: env(safe-area-inset-bottom);
+    transition: max-height var(--t-ui) var(--ease-out);
+  }
+  .dm-drawer[data-open='true'] {
+    max-height: 55vh;
+  }
+  .dm-drawer-title {
+    padding: 16px 20px;
+  }
+  .dm-drawer-toggle {
+    cursor: pointer;
+  }
+  .dm-results-wrap {
+    inset: 0 0 56px 0;
+    padding: 160px var(--gutter) 24px;
+    align-items: start;
+  }
+  .dm-results {
+    padding: 24px;
+  }
+  .dm-results-list dd {
+    font-size: 26px;
+  }
+  .dm-play .pl-endCard {
+    top: auto;
+    bottom: 80px;
+    translate: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dm-call,
+  .dm-results {
+    animation: none;
+  }
+  .dm-drawer {
+    transition: none;
+  }
+}

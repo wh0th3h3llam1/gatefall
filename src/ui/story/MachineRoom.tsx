@@ -8,10 +8,10 @@ import { useSceneStore } from '../../state/sceneStore';
 import { fmtInt } from '../lab/meaning';
 
 const SCREENS: { text: string }[] = [
-  { text: 'every marble here is a real player.' },
-  { text: 'yellow ones pressed play again.' },
-  { text: 'the brass cams are the odds, drawn from Flagsmith’s numbers.' },
-  { text: 'when one is clearly ahead, the lever ships it.' },
+  { text: 'Every marble here is a real player.' },
+  { text: 'Grey marbles saw the scorecard. Orange ones saw the near miss.' },
+  { text: 'The brass cams show the odds, from Flagsmith’s numbers.' },
+  { text: 'When one screen is clearly ahead, the lever ships it.' },
 ];
 
 export function MachineRoom() {
@@ -35,7 +35,7 @@ export function MachineRoom() {
   }, []);
 
   return (
-    <section id="machine-room" className="st-room on-field" data-ink="field" data-story-section data-station="towers" data-station-to="lever" data-story-start="top top" data-story-end="bottom bottom" aria-labelledby="room-title">
+    <section id="machine-room" className="st-room" data-story-block data-story-section data-station="towers" data-station-to="lever" data-story-start="top top" data-story-end="bottom bottom" aria-labelledby="room-title">
       <h2 id="room-title" className="sr-only">
         The machine room
       </h2>
@@ -46,8 +46,7 @@ export function MachineRoom() {
           </p>
           {lab ? (
             <p className="st-room-counts tnum">
-              Scorecard {fmtInt(lab.control.n)} players, {fmtInt(lab.control.conv)} replayed · Near miss {fmtInt(lab.variant.n)} players,{' '}
-              {fmtInt(lab.variant.conv)} replayed
+              Scorecard: {fmtInt(lab.control.n)} players, {fmtInt(lab.control.conv)} played again. Near miss: {fmtInt(lab.variant.n)} players, {fmtInt(lab.variant.conv)} played again.
             </p>
           ) : null}
           {active === SCREENS.length - 1 ? (

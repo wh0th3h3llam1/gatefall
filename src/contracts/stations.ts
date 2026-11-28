@@ -13,3 +13,4 @@ export const STATIONS: Record<Station, { pos: Vec3; target: Vec3 }> = {
 
 export const STORY_ORDER: readonly Station[] = ['hopper', 'gate', 'split', 'towers', 'lever'];
 export const SLIDER_STATIONS: readonly Station[] = ['hopper', 'gate', 'split', 'lever'];
+export const STAGE_STATIONS: readonly Station[] = ['gate', 'split', 'towers', 'lever'];
