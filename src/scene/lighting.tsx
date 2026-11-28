@@ -6,8 +6,21 @@
 // No bloom, no glow.
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { useEffect, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { easing } from 'maath';
 import type { DirectionalLight } from 'three';
+import { rigState } from './cameraRig';
+import { useSceneStore } from './deps';
 import type { Quality } from './materials';
+
+/**
+ * Hero lift: the story hero shows the whole machine small and far, under the headline, on #111315, so it gets
+ * more key light and exposure than the close stations (the Stages pin, the Lab), which are lit for close-ups.
+ * Damped with the camera move (~0.9 s); exposure and intensity are uniforms, so no shader recompiles.
+ */
+const KEY = 2.1;
+const HERO_KEY = 3.2;
+const HERO_EXPOSURE = 1.32;
 
 /** Distance fog in the page colour: far parts sink into the ground instead of ending on a hard edge. */
 export const FOG = { color: '#111315', near: 16, far: 44 } as const;
@@ -20,7 +33,7 @@ export function StudioEnvironment() {
       {/* key softbox, top-left front: the big neutral card steel and clearcoat pick up */}
       <Lightformer
         form="rect"
-        intensity={5}
+        intensity={5.6}
         color="#ffffff"
         position={[-5, 5, 5]}
         scale={[9, 6, 1]}
@@ -38,7 +51,7 @@ export function StudioEnvironment() {
       {/* rim strip, right: cool, separates the silhouette from the dark page */}
       <Lightformer
         form="rect"
-        intensity={3.6}
+        intensity={4.8}
         color="#e8eef5"
         position={[7, 2.5, 1]}
         scale={[1.4, 8, 1]}
@@ -86,6 +99,16 @@ export function StudioEnvironment() {
 
 export function KeyLight({ q }: { q: Quality }) {
   const ref = useRef<DirectionalLight>(null);
+  const lift = useRef({ k: 0 });
+  useFrame(({ gl }, dt) => {
+    const st = useSceneStore.getState();
+    const want = st.mode === 'story' && rigState.station === 'hopper' ? 1 : 0;
+    if (st.reducedMotion) lift.current.k = want;
+    else easing.damp(lift.current, 'k', want, 0.3, Math.min(0.1, dt));
+    const k = lift.current.k;
+    gl.toneMappingExposure = 1 + (HERO_EXPOSURE - 1) * k;
+    if (ref.current) ref.current.intensity = KEY + (HERO_KEY - KEY) * k;
+  });
   useEffect(() => {
     const l = ref.current;
     if (!l) return;
@@ -105,7 +128,7 @@ export function KeyLight({ q }: { q: Quality }) {
       <directionalLight
         ref={ref}
         position={[-4.5, 8.5, 6]}
-        intensity={2.1}
+        intensity={KEY}
         color="#ffffff"
         castShadow={q === 'high'}
         shadow-mapSize={[2048, 2048]}

@@ -61,3 +61,12 @@ lever keeps both towers behind it. The Lab lift is faster (smoothTime 0.16, abou
 `m7-split-to-towers-filmstrip.jpg`: frames at 0/120/250/400/550/750/1000/1500 ms, picked by timestamp from a
 `Page.startScreencast` stream (frame-accurate). `m7-stage-towers.jpg`, `m7-stage-lever.jpg`: the settled frames
 (480 px wide, screencast size). Harness with sim data: **simulated**.
+
+### M7 fixes after the Lead's browser pass (Sat Nov 28)
+On B's real `/` page (dev, 1440×900, headless Edge, high tier unless noted). Local dev has no results data, so the
+towers are empty (`0 players`) here; the live site shows the real counts.
+`m7-fix-hero.jpg`: hero lift (exposure 1.32, key 3.2 at the hopper station only; lighter panels and steel) and the
+machine re-aimed behind and right of the headline. `m7-fix-hero-low.jpg`: the same on the low tier.
+`m7-fix-split-stage.jpg`: stage 3 (towers) inside B's pin, the subject in the right 7/12 beside the text panel.
+`m7-fix-ship.jpg`: stage 4 (lever), the lever and both towers with labels; the camera now holds lever until the
+section has scrolled off (it used to fly back to the gate as soon as the last stage began).

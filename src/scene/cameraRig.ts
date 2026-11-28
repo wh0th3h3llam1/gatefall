@@ -31,13 +31,15 @@ export interface Pose {
  * canvas in the right half, the machine room text sits left).
  */
 export const STATION_POSES: Record<Station, Pose> = {
-  hopper: { pos: [7.2, 6.6, 15.8], target: [0.05, 1.75, 0], shift: [0, 0.07] },
+  // hero: the machine behind and right of the headline (B's M7 hero: copy top-left and bottom-left)
+  hopper: { pos: [6.8, 5.9, 14.4], target: [0.05, 1.6, 0], shift: [0.2, 0.02] },
   gate: { pos: [2.1, 3.0, 4.9], target: [0.0, 2.05, 0], shift: [0.24, 0] },
   split: { pos: [-2.9, 1.95, 5.6], target: [0.45, 0.95, 0], shift: [0.24, 0] },
-  // M7 stage sequence (gate → split → towers → lever): towers is a 3/4 view from behind-right with both labels,
-  // the cams and the lever in frame; lever keeps both towers behind it so the ship reads against the data.
-  towers: { pos: [1.6, 3.3, -9.4], target: [-0.15, 1.25, -2.6], shift: [0.08, 0.02] },
-  lever: { pos: [-4.6, 1.9, -8.2], target: [-1.7, 1.05, -2.6], shift: [0.14, 0] },
+  // M7 stage sequence (gate → split → towers → lever). B's pinned panel covers the left 5/12, so the subject
+  // sits at ~0.21 right of centre. towers: 3/4 view from behind-right, both labels and the cams in frame.
+  // lever: the lever large on the right with both towers and their labels beside it (the ship moment).
+  towers: { pos: [1.6, 3.3, -9.4], target: [-0.15, 1.25, -2.6], shift: [0.21, 0.02] },
+  lever: { pos: [-4.2, 3.0, -11.0], target: [-0.95, 1.0, -2.6], shift: [0.21, 0.02] },
 };
 
 /** /lab: the rail sits left of the canvas, so the subject is centred and the lever is in frame. */
