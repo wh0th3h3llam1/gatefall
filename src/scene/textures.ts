@@ -1,5 +1,6 @@
 // Canvas-generated pattern textures (256 px). Owner: Agent A. Cached once per page.
-// Marbles: yellow solid · white with an ink equator band · red with a white dot (UI_SPEC §3).
+// Marbles (bin ids are the contract's): "yellow" = solid orange · "white" = light with a dark equator band ·
+// "red" = signal red with a light dot (UI_SPEC §3, M7 palette).
 // Pattern + luminance keep them apart for red/green colour blindness. Bin plates carry the same patterns.
 import { CanvasTexture, SRGBColorSpace, RepeatWrapping } from 'three';
 import type { BinId } from '@/contracts/types';
@@ -32,7 +33,7 @@ export function marbleTexture(kind: BinId): CanvasTexture {
     } else if (kind === 'white') {
       g.fillStyle = COLORS.enamelMarble;
       g.fillRect(0, 0, 256, 128);
-      g.fillStyle = COLORS.ink;
+      g.fillStyle = COLORS.marbleInk;
       g.fillRect(0, 50, 256, 28); // equator band, ~22% of the height
     } else {
       g.fillStyle = COLORS.signal;
@@ -57,7 +58,7 @@ export function plateTexture(kind: BinId): CanvasTexture {
     } else if (kind === 'white') {
       g.fillStyle = COLORS.enamelMarble;
       g.fillRect(0, 0, 256, 160);
-      g.fillStyle = COLORS.ink;
+      g.fillStyle = COLORS.marbleInk;
       g.fillRect(0, 62, 256, 36);
     } else {
       g.fillStyle = COLORS.signal;
@@ -70,7 +71,7 @@ export function plateTexture(kind: BinId): CanvasTexture {
   });
 }
 
-/** The Fork glyph for a gate housing face: the active branch in ink, the other one faint. 128 px. */
+/** The Fork glyph for a gate housing face: the active branch in light ink, the other one faint. 128 px. */
 export function forkTexture(active: 'left' | 'right'): CanvasTexture {
   return make(`fork-${active}`, 128, 128, (g) => {
     g.fillStyle = COLORS.enamel;
@@ -88,7 +89,7 @@ export function forkTexture(active: 'left' | 'right'): CanvasTexture {
       g.stroke();
     };
     const idle = active === 'left' ? 'right' : 'left';
-    g.strokeStyle = '#d4d2ca';
+    g.strokeStyle = '#555b62';
     arm(idle);
     g.strokeStyle = COLORS.ink;
     arm(active);

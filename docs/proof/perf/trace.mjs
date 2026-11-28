@@ -32,17 +32,18 @@ if (scenario === 'play') {
 } else {
   await c.evaluate(`(()=>{const H=__gfHarness; H.set({lab:H.presets.sim}); window.scrollTo(0,0);})()`);
 }
+if (process.env.PRE) console.error('PRE', JSON.stringify(await c.evaluate(process.env.PRE)));
 await sleep(3000); // settle: shader compile and camera move are not part of the steady-state trace
 
 // in-page collectors
 await c.evaluate(`(()=>{
   const P = window.__perf = { raf: [], long: [], calls: [], stations: [] };
-  const loop = (t) => { P.raf.push(t); (P.rst=P.rst||[]).push(window.__gf?.scene?.station); if (!P.stop) requestAnimationFrame(loop); };
+  const loop = (t) => { P.raf.push(t); (P.rst=P.rst||[]).push((window.__gfSceneStats ?? window.__gf?.scene)?.station); if (!P.stop) requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
   P.obs = new PerformanceObserver((l) => { for (const e of l.getEntries()) P.long.push([+e.startTime.toFixed(1), +e.duration.toFixed(1)]); });
   P.obs.observe({ type: 'longtask' });
-  window.__gf?.scene?.resetMax?.();
-  P.iv = setInterval(() => { const s = window.__gf?.scene; if (s) { P.calls.push(s.drawCalls); P.stations.push(s.station); } (P.ys=P.ys||[]).push(Math.round(scrollY)); (P.ps=P.ps||[]).push(+__gfHarness.get().storyProgress.toFixed(3)); }, 250);
+  (window.__gfSceneStats ?? window.__gf?.scene)?.resetMax?.();
+  P.iv = setInterval(() => { const s = window.__gfSceneStats ?? window.__gf?.scene; if (s) { P.calls.push(s.drawCalls); P.stations.push(s.station); } (P.ys=P.ys||[]).push(Math.round(scrollY)); (P.ps=P.ps||[]).push(+__gfHarness.get().storyProgress.toFixed(3)); }, 250);
 })()`);
 
 const categories = [
@@ -88,7 +89,7 @@ const page = await c.evaluate(`(()=>{const P=window.__perf; P.stop=true; clearIn
   const inWin=(t)=>t>=P.t0&&t<=P.t1;
   const bySt={}; for(let i=1;i<P.raf.length;i++){ if(!inWin(P.raf[i])) continue; const k=P.rst[i]; (bySt[k]=bySt[k]||[]).push(P.raf[i]-P.raf[i-1]); }
   const stStats=Object.fromEntries(Object.entries(bySt).map(([k,v])=>{v.sort((a,b)=>a-b); return [k,{frames:v.length, p50:+v[Math.floor(v.length*.5)].toFixed(1), p95:+v[Math.min(v.length-1,Math.floor(v.length*.95))].toFixed(1), over33:v.filter(x=>x>33.4).length}]}));
-  return {stStats, raf:P.raf.filter(inWin), long:P.long.filter(([t])=>inWin(t)), longAll:P.long, calls:P.calls, stations:[...new Set(P.stations)], callsMax: window.__gf?.scene?.drawCallsMax,
+  return {stStats, raf:P.raf.filter(inWin), long:P.long.filter(([t])=>inWin(t)), longAll:P.long, calls:P.calls, stations:[...new Set(P.stations)], callsMax: (window.__gfSceneStats ?? window.__gf?.scene)?.drawCallsMax,
   progressEnd: __gfHarness.get().storyProgress, scrollY, scrollMax: Math.max(...(P.ys||[0])), scrollLimit: document.documentElement.scrollHeight-innerHeight, progressMax: Math.max(...(P.ps||[0]))}})()`);
 c.close();
 

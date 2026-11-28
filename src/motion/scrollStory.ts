@@ -16,6 +16,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { STORY_ORDER } from '@/contracts/stations';
 import type { Station } from '@/contracts/types';
 import { useSceneStore } from '@/scene/deps';
+import { isStageLocked, onStageUnlock } from './stageLock';
 import { SCRUB } from './tokens';
 import { prefersReducedMotion } from './useReducedMotion';
 
@@ -42,6 +43,7 @@ export function useScrollStory(sectionRefs: ReadonlyArray<RefObject<HTMLElement 
     // end value, and a jump straight past several sections (anchor, scroll restore, a fast wheel) hands the
     // write to the section it lands in, which never toggled on the way.
     const trigs: (ScrollTrigger | undefined)[] = [];
+    const syncs: (() => void)[] = [];
     const ownerNow = () => {
       let o = 0;
       trigs.forEach((t, j) => {
@@ -56,9 +58,11 @@ export function useScrollStory(sectionRefs: ReadonlyArray<RefObject<HTMLElement 
         const nextEl = els[i + 1];
         const to = indexOf(el.dataset.stationTo) ?? (nextEl ? indexOf(nextEl.dataset.station) : null) ?? from;
         const proxy = { p: from / LAST };
+        // a pinStages() section drives the camera by station while it is pinned
         const sync = () => {
-          if (ownerNow() === i) writeProgress(proxy.p);
+          if (!isStageLocked() && ownerNow() === i) writeProgress(proxy.p);
         };
+        syncs[i] = sync;
         const tween = gsap.to(proxy, {
           p: to / LAST,
           ease: 'none',
@@ -78,10 +82,13 @@ export function useScrollStory(sectionRefs: ReadonlyArray<RefObject<HTMLElement 
       });
     });
     writeProgress(0);
+    // when a pinned stages section releases, the scrub takes the camera back (the rig moves there smoothly)
+    const offUnlock = onStageUnlock(() => syncs[ownerNow()]?.());
     let alive = true;
     document.fonts?.ready.then(() => alive && ScrollTrigger.refresh());
     return () => {
       alive = false;
+      offUnlock();
       ctx.revert();
     };
   }, [sectionRefs]);

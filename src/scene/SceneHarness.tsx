@@ -15,6 +15,8 @@ import { STORY_ORDER } from '@/contracts/stations';
 import { SmoothScroll } from '@/motion/SmoothScroll';
 import { useScrollStory } from '@/motion/scrollStory';
 import { reveal } from '@/motion/reveal';
+import { pinStages, stageScrollY } from '@/motion/pinStages';
+import { isStageLocked } from '@/motion/stageLock';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useSceneStore } from './deps';
@@ -348,7 +350,7 @@ async function capture(
   c.height = gl.height;
   const g = c.getContext('2d')!;
   if (opts.bg !== null) {
-    g.fillStyle = opts.bg ?? '#0d2a1c';
+    g.fillStyle = opts.bg ?? '#111315';
     g.fillRect(0, 0, c.width, c.height);
   }
   g.drawImage(gl, 0, 0);
@@ -375,6 +377,9 @@ export default function SceneHarness() {
       gsap,
       rig: rigState,
       capture,
+      pinStages,
+      stageScrollY,
+      isStageLocked,
     };
   }, []);
   useEffect(() => {

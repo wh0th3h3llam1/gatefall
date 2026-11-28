@@ -9,6 +9,7 @@
 @theme inline {
   --color-ground: var(--ground);
   --color-surface: var(--surface);
+  --color-line: var(--line);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
@@ -17,6 +18,8 @@
   --color-on-field: var(--on-field);
   --color-mid: var(--mid);
   --color-signal: var(--signal);
+  --color-control: var(--control);
+  --color-accent-hover: var(--accent-hover);
 
   --font-display: var(--font-display-stack);
   --font-text: var(--font-text-stack);

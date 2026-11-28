@@ -2,25 +2,35 @@
    Import once, before any component CSS. Tailwind mapping lives in ./theme.css. */
 
 :root {
-  /* Palette: taste-skill "Bottle ink, yellow", plus the control/variant pair. */
-  --ground: #f7f7f7; /* enamel white: page ground */
-  --surface: #ebebeb; /* one tone step: inputs, rail panels */
-  --ink: #0d2a1c; /* bottle green-black: all text on light */
-  --muted: #5f6b64; /* secondary text, 5.6:1 on ground */
-  --accent: #f6e016; /* signal yellow: the action, near_miss, converted marbles */
-  --accent-ink: #0d2a1c; /* text on yellow, 13:1 */
-  --field-ink: #0d2a1c; /* dark chapters: hero, /play, footer */
-  --on-field: #f7f7f7;
-  --mid: #2f5d47; /* third stat tile; text on it = --on-field */
-  --signal: #e5482d; /* game only: red marbles/bin, error text on light */
+  /* Palette: "Graphite + signal orange" (M7, user-approved).
+     DARK ONLY, BY DESIGN. One theme, locked: no light mode, no prefers-color-scheme switch, and no
+     chapter flips to a light ground. Every token below assumes a dark ground. The names are the M1 ones,
+     repointed, so component CSS keeps working. Contrast (WCAG): ink/ground 16.0, muted/ground 7.1,
+     muted/surface 6.4, accent-ink/accent 7.1, accent/ground 7.1, control/ground 5.1, signal/ground 4.8. */
+  --ground: #111315; /* page */
+  --surface: #1b1e22; /* panels, inputs, rails */
+  --line: #2c3137; /* hairlines and dividers (decorative, 1.4:1) */
+  --ink: #edeef0; /* all text */
+  --muted: #9aa1a9; /* secondary text */
+  --accent: #ff7a1a; /* signal orange: the action, near_miss, converted marbles, primary CTA, focus */
+  --accent-ink: #111315; /* text on orange */
+  --accent-hover: #ff8f3d; /* primary button hover (accent-ink on it: 8.2:1) */
+  --field-ink: #0b0c0e; /* deepest band: hero, /play, footer */
+  --on-field: #edeef0; /* text on the field */
+  --mid: #23272c; /* third stat tile, raised panels */
+  --control: #7d8791; /* the control arm (scorecard): grey */
+  --signal: #e5484d; /* game red and errors */
 
   /* 3D material colours. Never UI fills. Mirrored in src/scene/materials.ts. */
-  --brass: #b08d57;
-  --enamel: #f2f0ea;
-  --glass-tint: #dfe9e3;
+  --steel: #8c9196; /* brushed steel (was brass) */
+  --steel-warm: #b89a80; /* the warm edge on steel */
+  --gunmetal: #2a2e33; /* enamel panels (was enamel white) */
+  --glass-tint: #c9d1d8;
+  --brass: var(--steel); /* M1 name, kept for B's lab.css */
+  --enamel: var(--gunmetal); /* M1 name */
 
-  /* The pair (control vs variant). Colour never carries meaning alone. */
-  --control-fill: var(--surface);
+  /* The pair (control vs variant). Colour never carries meaning alone (labels and the Fork arm do). */
+  --control-fill: var(--control);
   --control-line: var(--ink);
   --variant-fill: var(--accent);
   --variant-line: var(--ink);
@@ -41,7 +51,7 @@
   --notch: 12px;
   --focus-ring: 3px;
   --focus-offset: 2px;
-  --focus-color: var(--ink);
+  --focus-color: var(--accent); /* everywhere (on an orange fill the ring is accent-ink: see motif.css) */
 
   /* Motion (taste-skill motion §4 + Emil). Mirrored in src/motion/tokens.ts. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -59,8 +69,7 @@
   --stagger-item: 70ms;
 }
 
-/* Focus ring colour by ground: on the dark field it is the accent. */
-[data-ink="field"],
-.on-field {
-  --focus-color: var(--accent);
+/* Dark only: tell the UA too, so form controls and scrollbars render dark. */
+:root {
+  color-scheme: dark;
 }

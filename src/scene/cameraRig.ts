@@ -3,11 +3,17 @@
 // story: damp toward STATION poses interpolated by storyProgress (or toward sceneStore.station when the
 //        How-it-works slider moved last). Lab: sceneStore.station. Play: a fixed, aspect-fitted framing.
 // endscreen + replay: a 600 ms ease-in-out push to the near-miss gate.
-// Reduced motion: no flight; the camera cuts to the nearest station (B's <StationCut/> crossfades the DOM).
+// Station changes (the pinned How-it-works stages, the Lab focus): a ~0.9 s ease-out orbit, interruptible.
+//   Camera position is damped in cylindrical coordinates around the turntable axis (radius, angle, height)
+//   with a velocity-keeping critically damped spring (maath damp, smoothTime 0.3: 95 % in 0.71 s, settled by
+//   ~0.95 s), so a fast run of stage changes bends the path instead of restarting it: no stalls, no jitter.
+// While a pinStages() section is pinned (stageLock) the story camera follows sceneStore.station.
+// Reduced motion: no flight; the camera cuts, and a 200 ms crossfade from the last frame covers the cut.
 import { useEffect, useRef } from 'react';
+import { isStageLocked, onStageUnlock } from '@/motion/stageLock';
 import { useFrame, useThree } from '@react-three/fiber';
 import { easing } from 'maath';
-import { PerspectiveCamera, Vector3 } from 'three';
+import { PerspectiveCamera, Vector3, type Camera, type Scene, type WebGLRenderer } from 'three';
 import { STORY_ORDER } from '@/contracts/stations';
 import type { Station } from '@/contracts/types';
 import { GATE_POS, useSceneStore, type Vec3 } from './deps';
@@ -54,7 +60,61 @@ const easeInOut = (t: number) => (t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
 const tmpA = new Vector3();
-const tmpB = new Vector3();
+
+/** smoothTime for every damped camera move (see the header). */
+export const CAMERA_SMOOTH = 0.3;
+const CUT_FADE_MS = 200; // --t-cut
+
+/** Camera position in cylindrical coordinates about the turntable axis, plus look-at and view shift. */
+interface Cyl {
+  r: number;
+  th: number;
+  y: number;
+  tx: number;
+  ty: number;
+  tz: number;
+  sx: number;
+  sy: number;
+}
+function toCyl(pos: Vector3, out: Cyl) {
+  out.r = Math.hypot(pos.x, pos.z);
+  out.th = Math.atan2(pos.x, pos.z);
+  out.y = pos.y;
+}
+
+/**
+ * Reduced-motion cut: render the outgoing frame, copy it onto a 2D canvas over the WebGL one, and fade that
+ * out over 200 ms while the camera is already at the new station. Opacity only; one extra render per cut.
+ */
+function crossfadeCut(gl: WebGLRenderer, scene: Scene, camera: Camera) {
+  const src = gl.domElement;
+  const host = src.parentElement;
+  if (!host || !src.width) return;
+  let over = host.querySelector<HTMLCanvasElement>('canvas[data-cut]');
+  if (!over) {
+    over = document.createElement('canvas');
+    over.dataset.cut = '';
+    over.setAttribute('aria-hidden', 'true');
+    Object.assign(over.style, {
+      position: 'absolute',
+      inset: '0',
+      width: '100%',
+      height: '100%',
+      pointerEvents: 'none',
+      opacity: '0',
+    });
+    host.appendChild(over);
+  }
+  over.width = src.width;
+  over.height = src.height;
+  gl.render(scene, camera); // the outgoing frame, still in the drawing buffer for the copy below
+  const ctx = over.getContext('2d');
+  if (!ctx) return;
+  ctx.clearRect(0, 0, over.width, over.height);
+  ctx.drawImage(src, 0, 0);
+  over.getAnimations().forEach((a) => a.cancel());
+  over.animate([{ opacity: 1 }, { opacity: 0 }], { duration: CUT_FADE_MS, easing: 'ease-out', fill: 'forwards' });
+}
 
 /** Cylindrical lerp around the turntable axis, so moves orbit the machine instead of cutting through it. */
 function lerpOrbit(a: Vec3, b: Vec3, t: number, out: Vector3) {
@@ -90,9 +150,27 @@ function fitToAspect(pose: Live, aspect: number) {
   if (aspect < 1) pose.shift[0] = 0;
 }
 
+const CHANNELS = ['r', 'th', 'y', 'tx', 'ty', 'tz', 'sx', 'sy'] as const;
+
+/** Jump the damped state to where the camera is (after a cut or a push), with zero velocity. */
+function syncLive(L: Cyl, pos: Vector3, target: Vector3, sh: [number, number]) {
+  toCyl(pos, L);
+  L.tx = target.x;
+  L.ty = target.y;
+  L.tz = target.z;
+  L.sx = sh[0];
+  L.sy = sh[1];
+  const d = (L as Cyl & { __damp?: Record<string, number> }).__damp;
+  if (d) for (const k of Object.keys(d)) d[k] = 0;
+}
+
 export function useCameraRig() {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const size = useThree((s) => s.size);
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const live = useRef<Cyl>({ r: 0, th: 0, y: 0, tx: 0, ty: 0, tz: 0, sx: 0, sy: 0 });
+  const goalCyl = useRef<Cyl>({ r: 0, th: 0, y: 0, tx: 0, ty: 0, tz: 0, sx: 0, sy: 0 });
   const lookAt = useRef(new Vector3(...PLAY_POSE.target));
   const shift = useRef<[number, number]>([0, 0]);
   const driver = useRef<'progress' | 'station'>('progress');
@@ -100,15 +178,20 @@ export function useCameraRig() {
   const lastKey = useRef<string>('');
   const push = useRef<{ t: number; from: Live } | null>(null);
   const goal = useRef<Live>({ pos: new Vector3(), target: new Vector3(), shift: [0, 0] });
+  const cutKey = useRef('');
 
-  useEffect(
-    () =>
-      useSceneStore.subscribe((s, p) => {
-        if (s.station !== p.station) driver.current = 'station';
-        if (s.storyProgress !== p.storyProgress) driver.current = 'progress';
-      }),
-    [],
-  );
+  useEffect(() => {
+    const offStore = useSceneStore.subscribe((s, p) => {
+      if (s.station !== p.station) driver.current = 'station';
+      if (s.storyProgress !== p.storyProgress && !isStageLocked()) driver.current = 'progress';
+    });
+    // a pinned stages section released: the scroll scrub drives again (even if its value did not change)
+    const offUnlock = onStageUnlock(() => (driver.current = 'progress'));
+    return () => {
+      offStore();
+      offUnlock();
+    };
+  }, []);
 
   useFrame((_, dtRaw) => {
     const dt = Math.min(0.1, dtRaw);
@@ -127,7 +210,7 @@ export function useCameraRig() {
       g.target.set(...PLAY_POSE.target);
       g.shift = [...PLAY_POSE.shift];
       key = 'play';
-    } else if (st.mode === 'story' && driver.current === 'progress') {
+    } else if (st.mode === 'story' && driver.current === 'progress' && !isStageLocked()) {
       const f = Math.max(0, Math.min(1, st.storyProgress)) * (STORY_ORDER.length - 1);
       if (st.reducedMotion) {
         const s = STATION_POSES[STORY_ORDER[Math.round(f)]];
@@ -166,12 +249,17 @@ export function useCameraRig() {
     if (key !== 'replay') push.current = null;
     lastKey.current = key;
 
+    const L = live.current;
     if (first.current || st.reducedMotion) {
-      // cut
+      // cut (a crossfade covers it under reduced motion when the station actually changes)
+      const changed = !first.current && key !== cutKey.current;
+      if (changed) crossfadeCut(gl, scene, camera);
+      cutKey.current = key;
       camera.position.copy(g.pos);
       lookAt.current.copy(g.target);
       shift.current = [...g.shift];
       first.current = false;
+      syncLive(L, camera.position, lookAt.current, shift.current);
     } else if (push.current) {
       const pu = push.current;
       pu.t = Math.min(1, pu.t + dt / 0.6);
@@ -182,12 +270,23 @@ export function useCameraRig() {
         pu.from.shift[0] + (g.shift[0] - pu.from.shift[0]) * k,
         pu.from.shift[1] + (g.shift[1] - pu.from.shift[1]) * k,
       ];
+      syncLive(L, camera.position, lookAt.current, shift.current);
     } else {
-      easing.damp3(camera.position, g.pos, 0.28, dt);
-      easing.damp3(lookAt.current, g.target, 0.28, dt);
-      tmpB.set(shift.current[0], shift.current[1], 0);
-      easing.damp3(tmpB, [g.shift[0], g.shift[1], 0], 0.28, dt);
-      shift.current = [tmpB.x, tmpB.y];
+      // damped orbit: every channel keeps its velocity, so a new goal mid-move bends the path smoothly
+      const G = goalCyl.current;
+      toCyl(g.pos, G);
+      let dth = G.th - L.th;
+      dth -= Math.round(dth / (Math.PI * 2)) * Math.PI * 2; // the short way round
+      G.th = L.th + dth;
+      G.tx = g.target.x;
+      G.ty = g.target.y;
+      G.tz = g.target.z;
+      G.sx = g.shift[0];
+      G.sy = g.shift[1];
+      for (const k of CHANNELS) easing.damp(L, k, G[k], CAMERA_SMOOTH, dt);
+      camera.position.set(Math.sin(L.th) * L.r, L.y, Math.cos(L.th) * L.r);
+      lookAt.current.set(L.tx, L.ty, L.tz);
+      shift.current = [L.sx, L.sy];
     }
     camera.lookAt(lookAt.current);
 

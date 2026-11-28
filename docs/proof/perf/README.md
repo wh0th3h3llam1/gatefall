@@ -67,3 +67,24 @@ node docs/proof/perf/trace.mjs story <outDir>
 The committed `.json.gz` files leave out the scheduler-level `toplevel` / mojo events, which are over half the size;
 the DevTools Performance panel does not need them. The summary numbers are computed from the full event stream.
 `?perf` turns on the read-only `window.__gf.scene` draw-call readout in a production build.
+
+## M7 retint (Fri Nov 27): graphite + orange, fog, brushed steel
+
+The 10 s traces above were **not** re-recorded. During the M7 session this machine was under heavy unrelated
+CPU/GPU load (another application used ~7 of 32 cores), and repeat traces of the same build ranged from 47 % to 74 %
+main-thread busy, so new numbers would not be comparable. The controlled measurement below shows no material change.
+
+GPU-synced frame cost (`__gfR3F.bench`, best of 3 × 90 frames, dev build, 1440×900 @1.25, high tier, same GPU),
+M7 vs the M1 numbers in `docs/qa/a/perf-bench.json`:
+
+| View | M1 p50 / p95 ms | M7 p50 / p95 ms | M7 without anisotropy | M7 without fog | draw calls M1 → M7 |
+|---|---|---|---|---|---|
+| hero (hopper) | 3.7 / 4.4 | 3.8 / 4.7 | 3.7 / 4.7 | 3.7 / 4.5 | 56 → 43 |
+| split | 5.8 / 11.4 | 5.8 / 6.4 | 5.6 / 6.2 | 5.6 / 6.4 | 52 → 39 |
+| towers | 10.9 / 11.8 | 11.4 / 12.8 | 11.3 / 12.7 | 11.4 / 12.7 | 105 → 96 |
+
+Draw calls by view after M7 (max over 30 frames): high: hero 43, play 43, story towers 96, lever 88, Lab towers 96,
+Lab lever 92, **Lab shipped 98 (worst case)**; low: 33 to 45. Budget ≤ 120.
+
+`trace.mjs` now reads `window.__gfSceneStats` (on merged main `window.__gf` is B's dev getter), and accepts a
+`PRE` environment variable: an expression evaluated in the page before the trace, for A/B runs.
