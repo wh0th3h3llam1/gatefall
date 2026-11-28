@@ -47,6 +47,7 @@ export function camRange(arms: Arm[]): [number, number] {
   let lo = 1;
   let hi = 0;
   for (const { n, conv } of arms) {
+    if (n <= 0) continue; // empty arms don't widen the shared range
     const a = conv + 1;
     const b = n - conv + 1;
     const mean = a / (a + b);
@@ -54,6 +55,7 @@ export function camRange(arms: Arm[]): [number, number] {
     lo = Math.min(lo, mean - 4.5 * sd);
     hi = Math.max(hi, mean + 4.5 * sd);
   }
+  if (lo > hi) return [0, 1]; // no data on either arm
   return [Math.max(0, lo), Math.min(1, hi)];
 }
 
@@ -61,6 +63,12 @@ export function camProfile(arm: Arm, range: [number, number], peak: number): Vec
   const a = arm.conv + 1;
   const b = arm.n - arm.conv + 1;
   const pts: Vector2[] = [new Vector2(0, 0)];
+  if (arm.n <= 0) {
+    // no players yet: the flat Beta(1,1) prior would draw a full-width cylinder; show a bare spindle instead
+    for (let i = 0; i <= SAMPLES; i++) pts.push(new Vector2(CAM_MIN_R, (i / SAMPLES) * CAM_H));
+    pts.push(new Vector2(0, CAM_H));
+    return pts;
+  }
   for (let i = 0; i <= SAMPLES; i++) {
     const t = i / SAMPLES;
     const p = range[0] + (range[1] - range[0]) * t;
@@ -74,6 +82,7 @@ export function camProfile(arm: Arm, range: [number, number], peak: number): Vec
 export function peakDensity(arms: Arm[], range: [number, number]) {
   let peak = 1e-9;
   for (const { n, conv } of arms) {
+    if (n <= 0) continue; // an empty arm draws a bare spindle (camProfile) and must not set the scale
     for (let i = 0; i <= SAMPLES; i++) {
       const p = range[0] + ((range[1] - range[0]) * i) / SAMPLES;
       peak = Math.max(peak, betaPdf(p, conv + 1, n - conv + 1));

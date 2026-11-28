@@ -22,11 +22,11 @@ export const COLORS = {
   signal: '#e5484d',
   control: '#7d8791',
   /** brushed steel (the M1 `brass` key) */
-  brass: '#a3a9af',
+  brass: '#b3b9bf',
   /** gunmetal enamel panels: hopper, bins, gate housings (the M1 `enamel` key) */
-  enamel: '#3a3f45',
+  enamel: '#464c53',
   /** the turntable disc: a step darker than the panels, a step lighter than the page */
-  disc: '#1f2327',
+  disc: '#25292e',
   /** deep parts: plinths, cam feet */
   deep: '#1a1d21',
   /** the light marble (game bin "white") */
@@ -119,7 +119,7 @@ export function getMaterials(q: Quality): MaterialSet {
     inkEnamel: shared?.inkEnamel ?? enamel(COLORS.deep, { roughness: 0.5 }),
     accentEnamel: shared?.accentEnamel ?? enamel(COLORS.accent, { roughness: 0.4 }),
     brass: shared?.brass ?? steel(),
-    brassDark: shared?.brassDark ?? steel({ roughness: 0.45, anisotropy: 0.3, color: new Color(COLORS.brass).multiplyScalar(0.62) }),
+    brassDark: shared?.brassDark ?? steel({ roughness: 0.45, anisotropy: 0.3, color: new Color(COLORS.brass).multiplyScalar(0.68) }),
     glass: q === 'high' ? glassHigh() : glassLow(),
   };
   sets[q] = set;

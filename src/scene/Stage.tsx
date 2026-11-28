@@ -9,8 +9,9 @@ import { PerformanceMonitor } from '@react-three/drei';
 import { NeutralToneMapping, type Group } from 'three';
 import type { SceneMode } from '@/contracts/types';
 import { useReducedMotion } from '@/motion/useReducedMotion';
+import { isStageLocked } from '@/motion/stageLock';
 import { startAttract, useSceneStore } from './deps';
-import { CameraRig, PLAY_POSE, rigState } from './cameraRig';
+import { CameraRig, PLAY_POSE, STATION_POSES, rigState } from './cameraRig';
 import { LabRoom } from './LabRoom';
 import { DiscShadow, FOG, KeyLight, StudioEnvironment } from './lighting';
 import { Machine } from './Machine';
@@ -97,6 +98,9 @@ function Telemetry({ onReady }: { onReady: () => void }) {
       advance: (ms: number) => get().advance(ms / 1000, true),
       camera: () => get().camera.position.toArray(),
       state: () => get(),
+      poses: STATION_POSES, // dev: live pose tuning
+      stageLocked: isStageLocked,
+      store: () => useSceneStore.getState(),
       bench: (n = 300, stepMs = 1000 / 60) => {
         const times: number[] = [];
         let t = performance.now();
