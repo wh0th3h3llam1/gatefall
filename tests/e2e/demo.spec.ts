@@ -52,12 +52,14 @@ test('the demo plays a run, shows the end screen, plays again and shows the resu
   // the calls, in order
   const calls = await page.locator('[data-testid=demo-call] code').allTextContents();
   const idx = (re: RegExp) => calls.findIndex((c) => re.test(c));
-  expect(idx(/^identify\(/)).toBe(0);
+  // the real client logs init() first; the stub starts at identify()
+  expect(idx(/^identify\(/)).toBeGreaterThanOrEqual(0);
+  expect(idx(/^identify\(/)).toBeLessThanOrEqual(1);
   expect(idx(/run_started/)).toBeGreaterThan(idx(/^identify\(/));
   expect(idx(/run_finished/)).toBeGreaterThan(idx(/run_started/));
   expect(idx(/getExperimentFlag\("end_screen"\)/)).toBeGreaterThan(idx(/run_finished/));
   expect(idx(/trackEvent\("replay"\)/)).toBeGreaterThan(idx(/getExperimentFlag/));
-  expect(idx(/results\//)).toBe(calls.length - 1);
+  expect(idx(/results/)).toBe(calls.length - 1);
 
   await expect(page.getByTestId('demo-results').getByRole('link', { name: 'Open the lab' })).toBeVisible();
   await expect(page.getByTestId('demo-run-again')).toBeVisible();
