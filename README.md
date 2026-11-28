@@ -96,3 +96,45 @@ See `scripts/setup-flagsmith.md`: create the 3 environments, enable the warehous
 
 ## Credits and licences
 Code: MIT. three.js, React Three Fiber and drei (MIT). GSAP (standard no-charge licence). Lenis (MIT). Motion (MIT). Radix and shadcn (MIT). Fonts: League Spartan and Figtree (SIL OFL 1.1). All 3D geometry is procedural. Design guidance: taste-skill, Emil Kowalski's skills, Vercel Web Interface Guidelines, ui-ux-pro-max, impeccable.
+
+## Track 04: Agent Skill
+**[`skills/flagsmith-experiment-rollout/`](skills/flagsmith-experiment-rollout/SKILL.md)** takes a coding agent through a whole Flagsmith job with the official `flagsmith` CLI (v2.0.0). It sets up an experiment, proves the result, rolls the winner out to everyone and leaves a trail. It follows the Agent Skills spec: `SKILL.md` (frontmatter `name` + `description`) plus `scripts/` and `references/`.
+
+**What it does:** the CLI has no experiment commands, so the skill drives the Experiments Admin API through `flagsmith api` with the CLI's own credentials. Flags, features and evaluation go through the native commands (`flag get`, `eval --test`, `feature update --archive`). The ship rule runs inside the CLI's `--jq` ([`results.jq`](skills/flagsmith-experiment-rollout/scripts/results.jq)), so the agent receives one verdict line instead of the raw results payload.
+
+**Install:**
+1. Get `flagsmith` v2 from [the releases](https://github.com/Flagsmith/flagsmith-cli/releases) and check it against `checksums.txt`. We used `flagsmith_2.0.0_windows_amd64.zip` (sha256 `e4f5b33d…6e19`).
+2. Copy the skill folder into `.claude/skills/` (or your agent's skills folder).
+3. Set `FLAGSMITH_API_KEY` (the Admin key) or run `flagsmith login`. Windows needs Git Bash.
+
+**Workflow** (each step is `bash scripts/xp.sh -p <project> -e <env> <step>`, and each prints one JSON line):
+
+| # | Step | CLI underneath |
+|---|---|---|
+| 1 | `preflight <feature>`: auth, environment, multivariate with a keyed variant, no open experiment | `auth status`, `feature get`, `flag get`, `api …/experiments/` |
+| 2 | `metric <event>`, then `create <feature> <variant> <metric:dir> <name> <hypothesis>`: 50/50, 100 % | `api …/experiment-metrics/`, `api …/experiments/ -X POST` |
+| 3 | `start <exp>`, then `exposure <feature> <exp>`: 20 probe evals plus SDK-recorded exposures | `api …/start/`, `eval --identity` |
+| 4 | `results <exp>`: refresh, wait for `as_of`, return `{n, mean, lift, ctw, srm, verdict}` | `api …/results/refresh/`, `api …/results/ --jq "$(results.jq)"` |
+| 5 | decide: `SHIP_VARIANT` only if chance_to_win ≥ 0.95, SRM p ≥ 0.01, ≥ 50 per arm and no guardrail hurt | (inside `--jq`) |
+| 6 | `complete <exp> <feature> variant\|control\|disable`, then `verify <feature> <value>` | `api …/complete/`, `flag get`, `eval --test` ×5 |
+| 7 | decision record with the before/after flag state and a rollback command; `cleanup <feature>` | `flag update --value --weight`, `feature update --archive` |
+
+**Safety rules:**
+- Non-production by default.
+- Every change is a **dry run unless `--execute`**, and the dry run prints the exact CLI call.
+- Production or project-wide changes also need `XP_CONFIRM=<token>`, which the agent may only set after the user says yes. The plan must also match the hash of the dry run the user saw.
+- It only completes the experiment the user named, and only when the feature matches and the experiment is running.
+- It refuses to ship a variant against the verdict unless the user's override is recorded.
+- `XP_PROTECTED` lists experiment ids it never mutates.
+- Keys stay in variables, and every CLI byte passes through a redactor. The CLI's own ✓ lines print environment keys, and those are redacted too.
+
+Refusals are shown in [`docs/proof/skill/guard-tests.txt`](docs/proof/skill/guard-tests.txt).
+
+**Demo (development environment, throwaway feature `skill_demo_cta`, simulated traffic, Nov 27):** three fresh agents ran the job from `SKILL.md` alone.
+1. Set up and started experiment 1504.
+2. Got `SHIP_VARIANT` (124 vs 116 identities, conversion 0.234 → 0.414, lift +76.9 %, chance_to_win 0.986), completed with `variant` and verified `try_free` for 5 identities.
+3. Archived the feature.
+
+**Token count:** **28,403 tokens** of context added by the skill for the whole job, on top of the agent's ~53.5k-token base prompt, plus **7,691 output tokens**. The harness reports 190,745 subagent tokens across the 3 runs, and the CLI returned 4,905 bytes over 76 calls. The full table, redacted outputs and final flag state are in [`docs/proof/skill/demo-run.md`](docs/proof/skill/demo-run.md). The standalone `claude -p` run couldn't authenticate on this machine, so the numbers come from Claude Code subagent runs; the file explains this and gives the command to reproduce.
+
+**Files:** [`SKILL.md`](skills/flagsmith-experiment-rollout/SKILL.md) · [`scripts/xp.sh`](skills/flagsmith-experiment-rollout/scripts/xp.sh) · [`scripts/results.jq`](skills/flagsmith-experiment-rollout/scripts/results.jq) · [`references/cli-calls.md`](skills/flagsmith-experiment-rollout/references/cli-calls.md) · [`references/troubleshooting.md`](skills/flagsmith-experiment-rollout/references/troubleshooting.md) · proof in [`docs/proof/skill/`](docs/proof/skill/).

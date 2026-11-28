@@ -1,0 +1,43 @@
+42	0	flagsmith -p 56445 env get development --jq <id,name,api_key>  (captured, not printed)
+6	0	flagsmith -p 56445 auth status --jq .kind 
+6	0	flagsmith -p 56445 feature get skill_demo_cta --jq .id 
+128	0	flagsmith -p 56445 -e development flag get skill_demo_cta --jq \"\\\(.type\)\\t\\\(\[.variants\[\]\ \|\ select\(.key\ \!=\ null\)\]\ \|\ length\)\\t\\\(\{type\,\ enabled\,\ value\
+2	0	flagsmith -p 56445 api api/v1/environments/***/experiments/ --jq \[\(.results\ //\ .\)\[\]\ \|\ select\(.status\ \!=\ \"completed\"\ and\ \(\(.feature\ \|\ if\ type\ ==\ \"object\
+42	0	flagsmith -p 56445 env get development --jq <id,name,api_key>  (captured, not printed)
+0	0	flagsmith -p 56445 api api/v1/environments/***/experiment-metrics/ --jq \[\(.results\ //\ .\)\[\]\ \|\ select\(.definition.event\ ==\ \"skill_demo_signup\"\ and\ .aggregation\ ==\
+42	0	flagsmith -p 56445 env get development --jq <id,name,api_key>  (captured, not printed)
+0	0	flagsmith -p 56445 api api/v1/environments/***/experiment-metrics/ --jq \[\(.results\ //\ .\)\[\]\ \|\ select\(.definition.event\ ==\ \"skill_demo_signup\"\ and\ .aggregation\ ==\
+30	0	flagsmith -p 56445 api api/v1/environments/***/experiment-metrics/ -X POST --input - --jq \{metric:\ .id\,\ reused:\ false\} 
+42	0	flagsmith -p 56445 env get development --jq <id,name,api_key>  (captured, not printed)
+6	0	flagsmith -p 56445 feature get skill_demo_cta --jq .id 
+2	0	flagsmith -p 56445 api api/v1/environments/***/experiments/ --jq \[\(.results\ //\ .\)\[\]\ \|\ select\(.status\ \!=\ \"completed\"\ and\ \(\(.feature\ \|\ if\ type\ ==\ \"object\
+5	0	flagsmith -p 56445 -e development flag get skill_demo_cta --jq \[.variants\[\]\ \|\ select\(.key\ ==\ \"try_free\"\)\ \|\ .id\]\[0\]\ //\ empty 
+12	0	flagsmith -p 56445 -e development flag get skill_demo_cta --jq .value\ \|\ tojson 
+6	0	flagsmith -p 56445 -e development flag get skill_demo_cta --jq .value\ \|\ type\ \|\ if\ .\ ==\ \"number\"\ then\ \"integer\"\ elif\ .\ ==\ \"boolean\"\ then\ \"boolean\"\ else\ \
+61	0	flagsmith -p 56445 api api/v1/environments/***/experiments/ -X POST --input - --jq \{id\,\ status\,\ split:\ \"50/50\"\,\ control:\ .experiment_rollout.feature_state_value.value\}
+42	0	flagsmith -p 56445 env get development --jq <id,name,api_key>  (captured, not printed)
+51	0	flagsmith -p 56445 api api/v1/environments/***/experiments/1504/ --jq $'\n    (.experiment_rollout.multivariate_feature_state_values[0].multivariate_feature_option // .rollout_var
+925	0	flagsmith -p 56445 api api/v1/environments/***/experiments/1504/start/ -X POST 
+73	0	flagsmith -p 56445 api api/v1/environments/***/experiments/1504/ --jq \{id\,\ status\,\ started_at\} 
+42	0	flagsmith -p 56445 env get development --jq <id,name,api_key>  (captured, not printed)
+27	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_1 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+27	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_2 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+56	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_3 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+56	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_4 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+27	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_5 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+56	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_6 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+56	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_7 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+56	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_8 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+56	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_9 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+27	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_10 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+27	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_11 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+56	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_12 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+27	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_13 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+27	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_14 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+56	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_15 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+56	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_16 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+27	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_17 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+27	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_18 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+56	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_19 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+56	0	flagsmith -p 56445 -e development eval skill_demo_cta --identity xp_probe_20 --jq \"\\\(.variant\)\\t\\\(.reason\)\" 
+2	0	flagsmith -p 56445 api api/v1/environments/***/experiments/1504/exposures/ --jq \(.exposures.payload.timeseries.points\ //\ \[\]\)\ \|\ map\(.new_identities\)\ \|\ reduce\ .\[\]\ 

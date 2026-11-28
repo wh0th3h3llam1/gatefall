@@ -1,0 +1,26 @@
+{
+  "label": "SIMULATED",
+  "env": "development",
+  "feature": "skill_demo_cta",
+  "event": "skill_demo_signup",
+  "experiment": 1504,
+  "at": "2026-11-27T20:52:49.008Z",
+  "args": {
+    "players": 240,
+    "pc": 0.2,
+    "pv": 0.45,
+    "seed": 1
+  },
+  "stats": {
+    "control": {
+      "n": 124,
+      "conv": 29
+    },
+    "variant": {
+      "n": 116,
+      "conv": 48
+    }
+  },
+  "notEnrolled": 0,
+  "errors": 0
+}
