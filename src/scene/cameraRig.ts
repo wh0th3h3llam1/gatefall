@@ -34,8 +34,10 @@ export const STATION_POSES: Record<Station, Pose> = {
   hopper: { pos: [7.2, 6.6, 15.8], target: [0.05, 1.75, 0], shift: [0, 0.07] },
   gate: { pos: [2.1, 3.0, 4.9], target: [0.0, 2.05, 0], shift: [0.24, 0] },
   split: { pos: [-2.9, 1.95, 5.6], target: [0.45, 0.95, 0], shift: [0.24, 0] },
-  towers: { pos: [0.9, 3.0, -11.4], target: [0, 1.15, -2.6], shift: [0.14, 0] },
-  lever: { pos: [-5.0, 2.0, -7.4], target: [-2.35, 0.95, -2.6], shift: [0.2, 0] },
+  // M7 stage sequence (gate → split → towers → lever): towers is a 3/4 view from behind-right with both labels,
+  // the cams and the lever in frame; lever keeps both towers behind it so the ship reads against the data.
+  towers: { pos: [1.6, 3.3, -9.4], target: [-0.15, 1.25, -2.6], shift: [0.08, 0.02] },
+  lever: { pos: [-4.6, 1.9, -8.2], target: [-1.7, 1.05, -2.6], shift: [0.14, 0] },
 };
 
 /** /lab: the rail sits left of the canvas, so the subject is centred and the lever is in frame. */

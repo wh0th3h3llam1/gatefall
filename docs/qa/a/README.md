@@ -53,3 +53,11 @@ Camera checks (scripted, dev): one station change settles to 95 % in 0.71 s and 
 150 ms intervals has no stall or jump (largest per-frame speed change 7.7 m/s at 62 m/s, smooth deceleration).
 pinStages on a harness section: stages 0→1→2→3 forward, a jump to 42 % snaps to stage 1, storyProgress frozen
 while pinned, scroll drives the camera again after release. Reduced motion: 1-frame cut plus a 200 ms crossfade.
+
+### M7 stage sequence (STAGE_STATIONS gate → split → towers → lever)
+New towers and lever poses: towers is a 3/4 view from behind-right with both labels, the cams and the lever in frame;
+lever keeps both towers behind it. The Lab lift is faster (smoothTime 0.16, about 0.5 s), so the room is mostly up
+~400 ms into the split → towers orbit and its labels land at ~550 ms; the camera settles by ~1 s.
+`m7-split-to-towers-filmstrip.jpg`: frames at 0/120/250/400/550/750/1000/1500 ms, picked by timestamp from a
+`Page.startScreencast` stream (frame-accurate). `m7-stage-towers.jpg`, `m7-stage-lever.jpg`: the settled frames
+(480 px wide, screencast size). Harness with sim data: **simulated**.

@@ -22,7 +22,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useSceneStore } from './deps';
 import { flip, startStubLoop, useGameStore } from './_stubs';
 import { ForkMark } from './ForkMark';
-import { rigState } from './cameraRig';
+import { STATION_POSES, rigState } from './cameraRig';
 import { StageOrPoster } from './StageOrPoster';
 
 const LAB_PRESETS: Record<string, LabSceneData | null> = {
@@ -376,6 +376,7 @@ export default function SceneHarness() {
       ScrollTrigger,
       gsap,
       rig: rigState,
+      poses: STATION_POSES,
       capture,
       pinStages,
       stageScrollY,
